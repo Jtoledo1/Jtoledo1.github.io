@@ -2,231 +2,281 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b9d">
 <title>¡Nuestra Aventura en Costa Rica! 🌴</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+/* Mobile-first: base sizes tuned for phones; wider screens get an upgrade at the bottom */
 
 /* ── HERO ── */
-.hero{background:linear-gradient(135deg,#ff6b9d 0%,#ff9a5c 35%,#ffd166 65%,#06d6a0 100%);padding:52px 24px 68px;text-align:center;position:relative;overflow:hidden}
+.hero{background:linear-gradient(135deg,#ff6b9d 0%,#ff9a5c 35%,#ffd166 65%,#06d6a0 100%);padding:40px 18px 52px;text-align:center;position:relative;overflow:hidden}
 .hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.07'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/svg%3E")}
 .floating-emojis{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.fe{position:absolute;font-size:28px;animation:floatUp 6s ease-in-out infinite;opacity:.65}
+.fe{position:absolute;font-size:26px;animation:floatUp 6s ease-in-out infinite;opacity:.6}
 .fe:nth-child(1){left:4%;top:18%;animation-delay:0s}
-.fe:nth-child(2){left:14%;top:62%;animation-delay:1s;font-size:22px}
+.fe:nth-child(2){left:14%;top:62%;animation-delay:1s;font-size:20px}
 .fe:nth-child(3){left:79%;top:14%;animation-delay:.5s}
-.fe:nth-child(4){left:88%;top:56%;animation-delay:2s;font-size:22px}
-.fe:nth-child(5){left:50%;top:6%;animation-delay:1.5s;font-size:20px}
-.fe:nth-child(6){left:68%;top:72%;animation-delay:3s;font-size:24px}
-.fe:nth-child(7){left:32%;top:78%;animation-delay:2.5s;font-size:20px}
+.fe:nth-child(4){left:88%;top:56%;animation-delay:2s;font-size:20px}
+.fe:nth-child(5){left:50%;top:6%;animation-delay:1.5s;font-size:18px}
+.fe:nth-child(6){left:68%;top:72%;animation-delay:3s;font-size:22px}
+.fe:nth-child(7){left:32%;top:80%;animation-delay:2.5s;font-size:18px}
 @keyframes floatUp{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-14px) rotate(5deg)}}
 @keyframes confettiFall{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(120px) scale(0.5)}}
 .hero-inner{position:relative;z-index:1}
-.hero h1{font-family:'Baloo 2',cursive;font-size:clamp(34px,8vw,70px);font-weight:800;color:white;text-shadow:3px 4px 0 rgba(0,0,0,.15);line-height:1.1;margin-bottom:10px}
-.hero .sub{font-family:'Baloo 2',cursive;font-size:clamp(15px,3vw,21px);color:rgba(255,255,255,.95);margin-bottom:22px;text-shadow:1px 2px 0 rgba(0,0,0,.1)}
-.dates-pill{display:inline-block;background:white;color:#ff6b9d;font-family:'Baloo 2',cursive;font-size:14px;font-weight:700;padding:8px 22px;border-radius:50px;box-shadow:0 4px 15px rgba(0,0,0,.12)}
+.hero h1{font-family:'Baloo 2',cursive;font-size:clamp(30px,8vw,60px);font-weight:800;color:white;text-shadow:3px 4px 0 rgba(0,0,0,.15);line-height:1.1;margin-bottom:10px}
+.hero .sub{font-family:'Baloo 2',cursive;font-size:clamp(14px,4vw,20px);color:rgba(255,255,255,.95);margin-bottom:20px;text-shadow:1px 2px 0 rgba(0,0,0,.1)}
+.dates-pill{display:inline-block;background:white;color:#ff6b9d;font-family:'Baloo 2',cursive;font-size:14px;font-weight:700;padding:9px 22px;border-radius:50px;box-shadow:0 4px 15px rgba(0,0,0,.12)}
+
+/* ── NAV STICKY (scroll horizontal, dedo-friendly) ── */
+.topnav{position:sticky;top:0;z-index:500;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);box-shadow:0 2px 14px rgba(0,0,0,.1);padding:10px 0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav-inner{display:inline-flex;gap:8px;padding:0 12px}
+.navbtn{display:inline-flex;align-items:center;background:#fff0f8;color:#c2185b;font-family:'Baloo 2',cursive;font-size:14px;font-weight:700;padding:10px 16px;border-radius:30px;text-decoration:none;border:2px solid transparent;transition:all .15s;flex-shrink:0;min-height:42px}
+.navbtn:active{transform:scale(.95)}
+.navbtn.n2{background:#f0fff8;color:#1b7a4a}
+.navbtn.n3{background:#f0f8ff;color:#155a75}
+.navbtn.n4{background:#fffbf0;color:#9a6000}
+.navbtn.n5{background:#f8f0ff;color:#6b2d8b}
+.navbtn.n6{background:#fff2ed;color:#b3461e}
 
 /* ── COUNTDOWN ── */
-.countdown-box{background:linear-gradient(135deg,#ff6b9d,#ff9a5c);border-radius:24px;padding:28px 24px;text-align:center;margin:28px auto;max-width:860px;color:white}
-.countdown-box h3{font-family:'Baloo 2',cursive;font-size:20px;font-weight:800;margin-bottom:16px}
-.countdown-nums{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.count-unit{background:rgba(255,255,255,.2);border-radius:16px;padding:14px 20px;min-width:76px}
-.count-num{font-family:'Baloo 2',cursive;font-size:38px;font-weight:800;line-height:1;display:block}
-.count-label{font-size:11px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:1px}
+.countdown-box{background:linear-gradient(135deg,#ff6b9d,#ff9a5c);border-radius:22px;padding:24px 18px;text-align:center;margin:20px 12px;color:white}
+.countdown-box h3{font-family:'Baloo 2',cursive;font-size:19px;font-weight:800;margin-bottom:16px}
+.countdown-nums{display:flex;justify-content:center;gap:10px}
+.count-unit{background:rgba(255,255,255,.2);border-radius:16px;padding:14px 6px;flex:1;max-width:100px}
+.count-num{font-family:'Baloo 2',cursive;font-size:34px;font-weight:800;line-height:1;display:block}
+.count-label{font-size:10px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:1px}
 
 /* ── SECTION HEADERS ── */
-.sec-hdr{border-radius:20px;padding:22px 28px;margin:0 20px 20px;position:relative;overflow:hidden;max-width:860px;margin-left:auto;margin-right:auto}
+.sec-hdr{border-radius:18px;padding:20px 22px;margin:0 12px 16px;position:relative;overflow:hidden;max-width:860px;margin-left:auto;margin-right:auto;scroll-margin-top:70px}
 .sec-hdr.caribe{background:linear-gradient(135deg,#06d6a0,#0096c7);color:white}
 .sec-hdr.fortuna{background:linear-gradient(135deg,#f77f00,#d62828);color:white}
 .sec-hdr.pacifico{background:linear-gradient(135deg,#f7971e,#ffd200);color:#3d2000}
 .sec-hdr.sanjose{background:linear-gradient(135deg,#7b2d8b,#c2185b);color:white}
-.sec-hdr h2{font-family:'Baloo 2',cursive;font-size:clamp(22px,5vw,36px);font-weight:800;line-height:1;margin-bottom:4px}
-.sec-hdr .tag{font-size:14px;font-weight:600;opacity:.88}
-.sec-big-emoji{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:60px;opacity:.25}
+.sec-hdr h2{font-family:'Baloo 2',cursive;font-size:clamp(20px,6vw,32px);font-weight:800;line-height:1.05;margin-bottom:4px}
+.sec-hdr .tag{font-size:13px;font-weight:600;opacity:.9;line-height:1.4}
+.sec-big-emoji{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:52px;opacity:.22}
 
-/* ── CARDS ── */
-.days-wrap{padding:0 20px;max-width:900px;margin:0 auto 36px}
-.lodge-banner{border-radius:16px;padding:14px 18px;margin-bottom:16px;font-size:13px;font-family:'Nunito',sans-serif;font-weight:700}
+/* ── CARDS (1 columna en mobile) ── */
+.days-wrap{padding:0 12px;max-width:900px;margin:0 auto 28px}
+.lodge-banner{border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:13px;font-weight:700;line-height:1.5}
 .lb-caribe{background:rgba(6,214,160,.08);border:2px solid rgba(6,214,160,.25);color:#044a38}
 .lb-fortuna{background:rgba(247,151,30,.08);border:2px solid rgba(247,151,30,.3);color:#5a3000}
-.days-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:8px}
-.dc{border-radius:20px;padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.07);transition:transform .2s,box-shadow .2s}
-.dc:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.days-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:8px}
+.dc{border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.07)}
 .dc.c1{background:#fff0f8;border:2.5px solid #ffb3d9}
 .dc.c2{background:#f0fff8;border:2.5px solid #b3ffd9}
 .dc.c3{background:#f0f8ff;border:2.5px solid #b3d9ff}
 .dc.c4{background:#fffbf0;border:2.5px solid #ffd9b3}
 .dc.c5{background:#f8f0ff;border:2.5px solid #d9b3ff}
-.dc.c6{background:#fff5f0;border:2.5px solid #ffccb3}
 .dc.special{background:linear-gradient(135deg,#fff9c4,#ffe082);border:2.5px solid #ffc107;box-shadow:0 4px 20px rgba(255,193,7,.3)}
 .dc-emoji{font-size:34px;margin-bottom:7px;display:block}
-.dc-title{font-family:'Baloo 2',cursive;font-size:17px;font-weight:800;color:#2d2d2d;margin-bottom:5px;line-height:1.2}
-.dc-desc{font-size:12.5px;color:#666;line-height:1.5}
-.dc-tip{margin-top:10px;background:rgba(0,0,0,.05);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#444;font-weight:700}
+.dc-title{font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:#2d2d2d;margin-bottom:5px;line-height:1.2}
+.dc-desc{font-size:14px;color:#555;line-height:1.55}
+.dc-tip{margin-top:10px;background:rgba(0,0,0,.05);border-radius:10px;padding:9px 11px;font-size:12.5px;color:#444;font-weight:700;line-height:1.5}
 .dc-tip::before{content:'💡 '}
-.dc-acts{margin-top:9px;display:flex;flex-wrap:wrap;gap:5px}
-.ap{background:rgba(0,0,0,.06);border-radius:20px;font-size:11px;font-weight:700;padding:3px 9px;color:#444}
-.dp{background:rgba(26,107,138,.1);border-radius:20px;font-size:11px;font-weight:700;padding:3px 9px;color:#1a6b8a}
+.dc-acts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.ap{background:rgba(0,0,0,.06);border-radius:20px;font-size:12px;font-weight:700;padding:4px 10px;color:#444}
+.dp{background:rgba(26,107,138,.1);border-radius:20px;font-size:12px;font-weight:700;padding:4px 10px;color:#1a6b8a}
 
-/* ── PACÍFICO OPTIONS ── */
-.pac-wrap{max-width:900px;margin:0 auto 36px;padding:0 20px}
-.pac-notice{background:rgba(247,151,30,.06);border:2px dashed rgba(247,151,30,.4);border-radius:16px;padding:16px 18px;margin-bottom:20px;text-align:center}
-.pac-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px}
-.pac-card{background:white;border-radius:20px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.07)}
+/* ── PACÍFICO OPTIONS (1 columna mobile) ── */
+.pac-wrap{max-width:900px;margin:0 auto 28px;padding:0 12px}
+.pac-notice{background:rgba(247,151,30,.06);border:2px dashed rgba(247,151,30,.4);border-radius:16px;padding:16px;margin-bottom:16px;text-align:center}
+.pac-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:8px}
+.pac-card{background:white;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.07)}
 .pac-card.nicoya{border:2.5px solid #b3d9ff}
 .pac-card.manuel{border:2.5px solid #b3ffd9}
 .pac-card-emoji{font-size:36px;text-align:center;margin-bottom:8px}
-.pac-card-title{font-family:'Baloo 2',cursive;font-size:16px;font-weight:800;color:#1a3a2a;margin-bottom:8px;text-align:center}
-.pac-card-desc{font-size:12.5px;color:#444;line-height:1.6;margin-bottom:10px}
-.pac-pill{font-size:11.5px;border-radius:8px;padding:4px 8px;font-weight:700;margin-bottom:4px;display:block}
+.pac-card-title{font-family:'Baloo 2',cursive;font-size:17px;font-weight:800;color:#1a3a2a;margin-bottom:8px;text-align:center}
+.pac-card-desc{font-size:13.5px;color:#444;line-height:1.6;margin-bottom:10px}
+.pac-pill{font-size:12.5px;border-radius:8px;padding:6px 9px;font-weight:700;margin-bottom:5px;display:block}
 .pp-blue{background:#e3f2fd;color:#0d47a1}
 .pp-green{background:#e8f5e9;color:#1b5e20}
-.pac-footer{background:linear-gradient(135deg,#ffd166,#ff9a5c);border-radius:16px;padding:16px 20px;text-align:center;color:white;margin-top:8px}
+.pac-footer{background:linear-gradient(135deg,#ffd166,#ff9a5c);border-radius:16px;padding:16px 18px;text-align:center;color:white;margin-top:8px}
 
 /* ── MAP ── */
-.map-section{max-width:900px;margin:0 auto 36px;padding:0 20px}
-.map-header{background:linear-gradient(135deg,#1a3a2a,#2d6a4f);border-radius:20px 20px 0 0;padding:18px 24px;color:white}
-.map-header h3{font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;margin-bottom:4px}
-.map-header p{font-size:13px;opacity:.85}
-.map-container{background:#e8f4f0;border-radius:0 0 20px 20px;padding:16px;overflow:hidden}
+.map-section{max-width:900px;margin:0 auto 28px;padding:0 12px;scroll-margin-top:70px}
+.map-header{background:linear-gradient(135deg,#1a3a2a,#2d6a4f);border-radius:18px 18px 0 0;padding:18px 20px;color:white}
+.map-header h3{font-family:'Baloo 2',cursive;font-size:21px;font-weight:800;margin-bottom:4px}
+.map-header p{font-size:13px;opacity:.85;line-height:1.4}
+.map-container{background:#e8f4f0;border-radius:0 0 18px 18px;padding:12px;overflow:hidden}
+#leafmap{width:100%;height:340px;border-radius:12px;z-index:1}
+.map-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:700;color:#1a3a2a}
+.map-legend span{display:inline-flex;align-items:center;gap:5px}
+.lg-dot{width:20px;height:5px;border-radius:3px;display:inline-block}
 .map-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.map-link-btn{display:inline-block;background:#1a3a2a;color:white;font-family:'Baloo 2',cursive;font-size:13px;font-weight:700;padding:10px 20px;border-radius:30px;text-decoration:none;transition:background .2s}
-.map-link-btn:hover{background:#2d6a4f}
+.map-link-btn{display:inline-flex;align-items:center;justify-content:center;background:#1a3a2a;color:white;font-family:'Baloo 2',cursive;font-size:13px;font-weight:700;padding:12px 18px;border-radius:30px;text-decoration:none;min-height:44px;flex:1;text-align:center}
+.map-link-btn:active{opacity:.8}
 .map-link-btn.gm{background:#1a6b8a}
-.map-link-btn.gm:hover{background:#155a75}
-
-/* ── TRIVIA ── */
-.trivia-section{max-width:860px;margin:0 auto 48px;padding:0 20px}
-.trivia-header{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:24px 24px 0 0;padding:28px 24px;text-align:center;color:white}
-.trivia-header h3{font-family:'Baloo 2',cursive;font-size:26px;font-weight:800;margin-bottom:6px}
-.trivia-header p{font-size:14px;opacity:.9}
-.trivia-score-bar{background:rgba(255,255,255,.15);border-radius:0;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;color:white;font-family:'Baloo 2',cursive;font-size:14px;font-weight:700}
-.trivia-body{background:white;border-radius:0 0 24px 24px;padding:0 0 8px;box-shadow:0 8px 32px rgba(102,126,234,.15)}
-.tq{padding:20px 24px;border-bottom:1px solid #f0f0f0}
-.tq:last-child{border-bottom:none}
-.tq-num{font-family:'Baloo 2',cursive;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:6px}
-.tq-text{font-family:'Baloo 2',cursive;font-size:16px;font-weight:800;color:#2d2d2d;margin-bottom:12px;line-height:1.3}
-.tq-opts{display:flex;flex-direction:column;gap:6px}
-.tq-opt{background:#f5f5f5;border:2px solid transparent;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;text-align:left;transition:all .2s;color:#333}
-.tq-opt:hover{background:#e8f0fe;border-color:#667eea}
-.tq-opt.correct{background:#d4edda;border-color:#2d9e6b;color:#1a5c30}
-.tq-opt.wrong{background:#ffe0d0;border-color:#e07b54;color:#7a2500}
-.tq-opt.reveal{background:#d4edda;border-color:#2d9e6b;color:#1a5c30}
-.tq-opt:disabled{cursor:default}
-.tq-fact{display:none;margin-top:10px;background:linear-gradient(135deg,rgba(102,126,234,.08),rgba(118,75,162,.08));border-radius:12px;padding:12px 14px;font-size:12.5px;color:#444;line-height:1.6;border-left:3px solid #667eea}
-.tq-fact.show{display:block}
-.trivia-result{display:none;padding:32px 24px;text-align:center}
-.trivia-result.show{display:block}
-.result-emoji{font-size:64px;margin-bottom:12px}
-.result-title{font-family:'Baloo 2',cursive;font-size:28px;font-weight:800;color:#2d2d2d;margin-bottom:8px}
-.result-sub{font-size:14px;color:#666;margin-bottom:20px}
-.restart-btn{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:30px;padding:14px 32px;font-family:'Baloo 2',cursive;font-size:16px;font-weight:700;cursor:pointer}
-
-/* ── RESPONSIVE ── */
-@media(max-width:600px){
-  .pac-grid{grid-template-columns:1fr}
-  .hero{padding:36px 16px 48px}
-  .days-wrap,.pac-wrap,.trivia-section,.map-section{padding:0 12px}
-  .sec-hdr{margin-left:12px;margin-right:12px}
-  .countdown-box{margin:20px 12px}
-  .clima-section,.mochila-section,.animales-section,.tico-section{padding:0 12px}
-  .animales-grid{grid-template-columns:repeat(3,1fr)!important}
-}
+.leaflet-popup-content{font-family:'Nunito',sans-serif;font-weight:700}
+.leaflet-popup-content b{font-family:'Baloo 2',cursive}
 
 /* ── SECTION WRAPPER ── */
-.new-section{max-width:860px;margin:0 auto 40px;padding:0 20px}
-.ns-header{border-radius:20px 20px 0 0;padding:22px 28px;color:white;display:flex;align-items:center;gap:14px}
+.new-section{max-width:860px;margin:0 auto 28px;padding:0 12px;scroll-margin-top:70px}
+.ns-header{border-radius:18px 18px 0 0;padding:20px 22px;color:white;display:flex;align-items:center;gap:14px}
 .ns-header.verde{background:linear-gradient(135deg,#2d8a4f,#4caf72)}
 .ns-header.azul{background:linear-gradient(135deg,#1a6b8a,#2196c4)}
 .ns-header.morado{background:linear-gradient(135deg,#764ba2,#a855d4)}
 .ns-header.rojo{background:linear-gradient(135deg,#d62828,#f77f00)}
-.ns-icon{font-size:36px}
-.ns-title{font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;margin-bottom:2px}
-.ns-sub{font-size:13px;opacity:.88}
-.ns-body{background:white;border-radius:0 0 20px 20px;padding:24px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.ns-header.naranja{background:linear-gradient(135deg,#e8590c,#f7971e)}
+.ns-icon{font-size:34px;flex-shrink:0}
+.ns-title{font-family:'Baloo 2',cursive;font-size:21px;font-weight:800;margin-bottom:2px;line-height:1.1}
+.ns-sub{font-size:13px;opacity:.9;line-height:1.4}
+.ns-body{background:white;border-radius:0 0 18px 18px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
 
-/* ── CLIMA ── */
-.clima-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
-.clima-btn{background:linear-gradient(135deg,#1a6b8a,#2196c4);color:white;border:none;border-radius:14px;padding:14px;cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:center;width:100%}
-.clima-btn:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(26,107,138,.35)}
-.clima-btn .cb-emoji{font-size:28px;display:block;margin-bottom:6px}
-.clima-btn .cb-name{font-family:'Baloo 2',cursive;font-size:14px;font-weight:800}
-.clima-btn .cb-loc{font-size:11px;opacity:.8}
-.clima-result{background:linear-gradient(135deg,#e8f4f8,#f0f8ff);border-radius:16px;padding:20px 24px;display:none;align-items:center;gap:20px;flex-wrap:wrap}
+/* ── CLIMA (botones grandes 2x2) ── */
+.clima-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.clima-btn{background:linear-gradient(135deg,#1a6b8a,#2196c4);color:white;border:none;border-radius:16px;padding:16px 10px;cursor:pointer;text-align:center;width:100%;min-height:84px}
+.clima-btn:active{transform:scale(.96)}
+.clima-btn .cb-emoji{font-size:30px;display:block;margin-bottom:6px}
+.clima-btn .cb-name{font-family:'Baloo 2',cursive;font-size:15px;font-weight:800}
+.clima-btn .cb-loc{font-size:11px;opacity:.85}
+.clima-result{background:linear-gradient(135deg,#e8f4f8,#f0f8ff);border-radius:16px;padding:18px;display:none;align-items:center;gap:16px;flex-wrap:wrap}
 .clima-result.show{display:flex}
-.clima-big-icon{font-size:56px;line-height:1}
-.clima-info .ci-city{font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:#1a3a2a}
-.clima-info .ci-temp{font-family:'Baloo 2',cursive;font-size:42px;font-weight:800;color:#1a6b8a;line-height:1}
-.clima-info .ci-desc{font-size:13px;color:#666;margin-top:4px;text-transform:capitalize}
+.clima-big-icon{font-size:54px;line-height:1}
+.clima-info .ci-city{font-family:'Baloo 2',cursive;font-size:17px;font-weight:800;color:#1a3a2a}
+.clima-info .ci-temp{font-family:'Baloo 2',cursive;font-size:40px;font-weight:800;color:#1a6b8a;line-height:1}
+.clima-info .ci-desc{font-size:13px;color:#666;margin-top:4px}
 .clima-info .ci-extra{font-size:12px;color:#888;margin-top:6px}
 .clima-error{color:#c0392b;font-size:13px;padding:12px;background:#ffe0d0;border-radius:10px;margin-top:8px;display:none}
 .clima-error.show{display:block}
 .clima-loading{font-family:'Baloo 2',cursive;font-size:14px;color:#1a6b8a;padding:16px;text-align:center;display:none}
 .clima-loading.show{display:block}
 
-/* ── MOCHILA ── */
-.mochila-progress{background:#f0f0f0;border-radius:20px;height:14px;margin-bottom:6px;overflow:hidden}
-.mochila-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,#06d6a0,#2196c4);transition:width .5s ease;width:0%}
-.mochila-pct{font-family:'Baloo 2',cursive;font-size:13px;color:#666;margin-bottom:16px;text-align:right}
-.mochila-cats{display:flex;flex-direction:column;gap:16px}
-.mochila-cat h4{font-family:'Baloo 2',cursive;font-size:15px;font-weight:800;color:#2d2d2d;margin-bottom:8px;padding-bottom:4px;border-bottom:2px solid #f0f0f0}
-.mochila-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
-.mochila-item{display:flex;align-items:center;gap:8px;background:#f9f9f9;border-radius:10px;padding:8px 12px;cursor:pointer;transition:all .2s;border:2px solid transparent;font-size:13px;font-weight:600;color:#444;user-select:none}
-.mochila-item:hover{background:#e8f8f0;border-color:#06d6a0}
-.mochila-item.checked{background:#d4edda;border-color:#2d9e6b;color:#1a5c30;text-decoration:none}
-.mochila-item.checked .mi-emoji{filter:none}
-.mi-box{width:18px;height:18px;border-radius:4px;border:2px solid #ccc;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .2s}
-.mochila-item.checked .mi-box{background:#2d9e6b;border-color:#2d9e6b;color:white}
-.mi-emoji{font-size:16px}
-.mochila-confetti{display:none;text-align:center;padding:20px;font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:#2d9e6b;background:linear-gradient(135deg,#d4edda,#a8f0c6);border-radius:16px;margin-top:16px}
-.mochila-confetti.show{display:block}
-
-/* ── ANIMALES ── */
-.animales-intro{font-size:13px;color:#666;margin-bottom:16px;line-height:1.6}
+/* ── ANIMALES (3 columnas grandes en mobile) ── */
+.animales-intro{font-size:13.5px;color:#666;margin-bottom:14px;line-height:1.6}
 .animales-progress{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.animales-bar-wrap{flex:1;background:#f0f0f0;border-radius:20px;height:12px;overflow:hidden}
+.animales-bar-wrap{flex:1;background:#f0f0f0;border-radius:20px;height:14px;overflow:hidden}
 .animales-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,#f77f00,#ffd166);transition:width .4s ease;width:0%}
 .animales-count{font-family:'Baloo 2',cursive;font-size:14px;font-weight:800;color:#f77f00;white-space:nowrap}
-.animales-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.animal-card{border-radius:16px;border:2.5px solid #f0f0f0;background:#fafafa;padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;position:relative;user-select:none}
-.animal-card:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.1);border-color:#f77f00}
+.animales-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.animal-card{border-radius:16px;border:2.5px solid #f0f0f0;background:#fafafa;padding:12px 6px;text-align:center;cursor:pointer;position:relative;user-select:none;min-height:96px}
+.animal-card:active{transform:scale(.95)}
 .animal-card.spotted{background:linear-gradient(135deg,#fff9c4,#ffe082);border-color:#ffc107;box-shadow:0 4px 16px rgba(255,193,7,.3)}
-.animal-card.spotted::after{content:'✅';position:absolute;top:6px;right:8px;font-size:14px}
-.animal-emoji{font-size:36px;margin-bottom:6px;display:block;transition:transform .2s}
-.animal-card:hover .animal-emoji{transform:scale(1.15)}
+.animal-card.spotted::after{content:'✅';position:absolute;top:5px;right:6px;font-size:14px}
+.animal-emoji{font-size:36px;margin-bottom:5px;display:block}
 .animal-card.spotted .animal-emoji{filter:drop-shadow(0 0 8px rgba(255,193,7,.8))}
-.animal-name{font-family:'Baloo 2',cursive;font-size:11px;font-weight:800;color:#333;line-height:1.2}
-.animal-name-es{font-size:10px;color:#888;margin-top:2px}
-.animal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center;padding:20px}
+.animal-name{font-family:'Baloo 2',cursive;font-size:11.5px;font-weight:800;color:#333;line-height:1.15}
+.animal-name-es{font-size:9.5px;color:#999;margin-top:2px}
+.animal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center;padding:18px}
 .animal-overlay.show{display:flex}
-.animal-popup{background:white;border-radius:24px;padding:32px 28px;max-width:340px;width:100%;text-align:center;position:relative}
-.ap-close{position:absolute;top:12px;right:16px;font-size:22px;cursor:pointer;color:#999;border:none;background:none;font-weight:700}
-.ap-emoji{font-size:72px;margin-bottom:12px;display:block}
-.ap-name{font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;color:#2d2d2d;margin-bottom:4px}
-.ap-fact{font-size:13px;color:#666;line-height:1.6;margin-bottom:16px}
-.ap-btn{background:linear-gradient(135deg,#f77f00,#ffd166);color:#3d2000;border:none;border-radius:30px;padding:12px 28px;font-family:'Baloo 2',cursive;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s}
-.ap-btn:hover{transform:scale(1.05)}
+.animal-popup{background:white;border-radius:24px;padding:30px 24px;max-width:360px;width:100%;text-align:center;position:relative}
+.ap-close{position:absolute;top:10px;right:14px;font-size:24px;cursor:pointer;color:#999;border:none;background:none;font-weight:700;width:40px;height:40px}
+.ap-emoji{font-size:70px;margin-bottom:12px;display:block}
+.ap-name{font-family:'Baloo 2',cursive;font-size:23px;font-weight:800;color:#2d2d2d;margin-bottom:6px}
+.ap-fact{font-size:14px;color:#666;line-height:1.6;margin-bottom:18px}
+.ap-btn{background:linear-gradient(135deg,#f77f00,#ffd166);color:#3d2000;border:none;border-radius:30px;padding:14px 30px;font-family:'Baloo 2',cursive;font-size:16px;font-weight:800;cursor:pointer;width:100%;min-height:50px}
+.ap-btn:active{transform:scale(.97)}
 .ap-btn.unspot{background:linear-gradient(135deg,#ccc,#eee);color:#666}
+.animales-loading{font-family:'Baloo 2',cursive;font-size:13px;color:#f77f00;text-align:center;padding:10px}
 
-/* ── TICO WORDS ── */
-.tico-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.tico-card{border-radius:16px;padding:16px;cursor:pointer;border:2.5px solid transparent;transition:all .2s;position:relative;overflow:hidden}
+/* ── TICO WORDS (1 columna mobile) ── */
+.tico-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.tico-card{border-radius:16px;padding:16px;cursor:pointer;border:2.5px solid transparent;position:relative;overflow:hidden}
+.tico-card:active{transform:scale(.98)}
 .tico-card.tc1{background:#fff0f8;border-color:#ffb3d9}
 .tico-card.tc2{background:#f0fff8;border-color:#b3ffd9}
 .tico-card.tc3{background:#f0f8ff;border-color:#b3d9ff}
 .tico-card.tc4{background:#fffbf0;border-color:#ffd9b3}
 .tico-card.tc5{background:#f8f0ff;border-color:#d9b3ff}
-.tico-card:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
-.tico-word{font-family:'Baloo 2',cursive;font-size:20px;font-weight:800;color:#2d2d2d;margin-bottom:4px}
-.tico-phonetic{font-size:11px;color:#999;font-style:italic;margin-bottom:8px}
-.tico-reveal{display:none;font-size:13px;color:#444;line-height:1.5;background:rgba(255,255,255,.7);border-radius:10px;padding:8px 10px;margin-top:6px}
+.tico-word{font-family:'Baloo 2',cursive;font-size:21px;font-weight:800;color:#2d2d2d;margin-bottom:4px}
+.tico-phonetic{font-size:12px;color:#999;font-style:italic;margin-bottom:8px}
+.tico-reveal{display:none;font-size:14px;color:#444;line-height:1.55;background:rgba(255,255,255,.7);border-radius:10px;padding:10px 12px;margin-top:6px}
 .tico-reveal.show{display:block}
 .tico-tap{font-size:10px;color:#bbb;font-weight:700;letter-spacing:1px;text-transform:uppercase}
-.tico-star{position:absolute;top:10px;right:12px;font-size:18px;opacity:.5}
+.tico-star{position:absolute;top:12px;right:14px;font-size:18px;opacity:.5}
 
+/* ── TRIVIA ── */
+.trivia-section{max-width:860px;margin:0 auto 28px;padding:0 12px;scroll-margin-top:70px}
+.trivia-header{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:18px 18px 0 0;padding:24px 22px;text-align:center;color:white}
+.trivia-header h3{font-family:'Baloo 2',cursive;font-size:24px;font-weight:800;margin-bottom:6px}
+.trivia-header p{font-size:13.5px;opacity:.92;line-height:1.45}
+.trivia-score-bar{background:rgba(255,255,255,.15);padding:12px 22px;display:flex;justify-content:space-between;align-items:center;color:white;font-family:'Baloo 2',cursive;font-size:14px;font-weight:700}
+.trivia-body{background:white;border-radius:0 0 18px 18px;padding:0 0 8px;box-shadow:0 8px 32px rgba(102,126,234,.15)}
+.tq{padding:20px 18px;border-bottom:1px solid #f0f0f0}
+.tq-num{font-family:'Baloo 2',cursive;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:6px}
+.tq-text{font-family:'Baloo 2',cursive;font-size:17px;font-weight:800;color:#2d2d2d;margin-bottom:14px;line-height:1.3}
+.tq-opts{display:flex;flex-direction:column;gap:8px}
+.tq-opt{background:#f5f5f5;border:2px solid transparent;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:700;cursor:pointer;text-align:left;color:#333;min-height:50px}
+.tq-opt:active{transform:scale(.99)}
+.tq-opt.correct{background:#d4edda;border-color:#2d9e6b;color:#1a5c30}
+.tq-opt.wrong{background:#ffe0d0;border-color:#e07b54;color:#7a2500}
+.tq-opt.reveal{background:#d4edda;border-color:#2d9e6b;color:#1a5c30}
+.tq-opt:disabled{cursor:default}
+.tq-fact{display:none;margin-top:12px;background:linear-gradient(135deg,rgba(102,126,234,.08),rgba(118,75,162,.08));border-radius:12px;padding:13px 14px;font-size:13px;color:#444;line-height:1.6;border-left:3px solid #667eea}
+.tq-fact.show{display:block}
+.trivia-result{display:none;padding:30px 22px;text-align:center}
+.trivia-result.show{display:block}
+.result-emoji{font-size:60px;margin-bottom:12px}
+.result-title{font-family:'Baloo 2',cursive;font-size:24px;font-weight:800;color:#2d2d2d;margin-bottom:8px;line-height:1.2}
+.result-sub{font-size:14px;color:#666;margin-bottom:20px;line-height:1.5}
+.restart-btn{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:30px;padding:15px 32px;font-family:'Baloo 2',cursive;font-size:16px;font-weight:700;cursor:pointer;width:100%;min-height:52px}
+.restart-btn:active{transform:scale(.98)}
+
+/* ══ OFFLINE GAMES (badge) ══ */
+.offline-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.25);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:800;margin-top:8px}
+
+/* ── SOPA DE LETRAS ── */
+.game-controls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.game-btn{flex:1;background:linear-gradient(135deg,#e8590c,#f7971e);color:white;border:none;border-radius:14px;padding:13px 10px;font-family:'Baloo 2',cursive;font-size:14px;font-weight:800;cursor:pointer;min-height:48px;min-width:110px}
+.game-btn:active{transform:scale(.97)}
+.game-btn.ghost{background:#fff2ed;color:#b3461e;border:2px solid #f7971e}
+.sopa-wrap{display:flex;flex-direction:column;align-items:center}
+.sopa-grid{display:grid;gap:2px;background:#fff2ed;border-radius:14px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none;width:100%;max-width:400px;margin:0 auto}
+.sopa-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:white;border-radius:6px;font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(13px,4.4vw,20px);color:#3d2000;cursor:pointer;transition:background .1s,color .1s}
+.sopa-cell.sel{background:#ffd166;color:#3d2000}
+.sopa-cell.found{background:#06d6a0;color:white}
+.sopa-words{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;justify-content:center}
+.sopa-word{background:#fff2ed;border:2px solid #f7971e;border-radius:20px;padding:7px 13px;font-family:'Baloo 2',cursive;font-size:13px;font-weight:800;color:#b3461e}
+.sopa-word.done{background:#06d6a0;border-color:#06d6a0;color:white;text-decoration:line-through;opacity:.85}
+.sopa-win{display:none;text-align:center;padding:18px;font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:#06d6a0;background:#e8fff6;border-radius:14px;margin-top:14px}
+.sopa-win.show{display:block}
+
+/* ── CRUCIGRAMA ── */
+.cruci-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.cruci-grid{display:grid;gap:2px;margin:0 auto 4px;width:max-content}
+.cruci-cell{position:relative;width:34px;height:34px;background:#7b2d8b;border-radius:3px}
+.cruci-cell.open{background:white;border:1px solid #d9b3ff}
+.cruci-cell.open.active{background:#ffe082;border-color:#f7971e}
+.cruci-cell input{position:absolute;inset:0;width:100%;height:100%;border:none;background:transparent;text-align:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:17px;color:#4a1a5a;text-transform:uppercase;padding:0;outline:none}
+.cruci-cell input:focus{background:rgba(255,224,130,.5)}
+.cruci-num{position:absolute;top:1px;left:2px;font-size:8px;font-weight:800;color:#999;line-height:1;z-index:1;pointer-events:none}
+.cruci-cell.correct input{color:#1b7a4a}
+.cruci-clues{margin-top:16px}
+.cruci-clue-group h4{font-family:'Baloo 2',cursive;font-size:15px;font-weight:800;color:#6b2d8b;margin:14px 0 8px}
+.cruci-clue{font-size:13.5px;color:#444;line-height:1.55;padding:6px 0;display:flex;gap:7px}
+.cruci-clue b{color:#6b2d8b;flex-shrink:0}
+.cruci-win{display:none;text-align:center;padding:18px;font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:#6b2d8b;background:#f8f0ff;border-radius:14px;margin-top:14px}
+.cruci-win.show{display:block}
+
+/* ── BACK TO TOP ── */
+.totop{position:fixed;bottom:16px;right:16px;z-index:600;background:linear-gradient(135deg,#ff6b9d,#ff9a5c);color:white;border:none;width:52px;height:52px;border-radius:50%;font-size:24px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none;align-items:center;justify-content:center}
+.totop.show{display:flex}
+.totop:active{transform:scale(.92)}
+
+/* ═══════════ DESKTOP UPGRADE ═══════════ */
+@media(min-width:640px){
+  .hero{padding:52px 24px 68px}
+  .countdown-box{margin:28px auto;max-width:860px;padding:28px 24px}
+  .count-unit{padding:14px 20px;min-width:76px;flex:0 1 auto}
+  .count-num{font-size:38px}
+  .sec-hdr{margin:0 auto 20px;padding:22px 28px}
+  .sec-big-emoji{font-size:60px;right:20px}
+  .days-wrap,.pac-wrap,.map-section,.new-section,.trivia-section{padding:0 20px}
+  .days-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .pac-grid{grid-template-columns:1fr 1fr;gap:14px}
+  .clima-cards{grid-template-columns:repeat(4,1fr)}
+  .animales-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .tico-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  #leafmap{height:440px}
+  .map-link-btn{flex:0 1 auto}
+  .game-btn{flex:0 1 auto}
+}
 </style>
 </head>
 <body>
@@ -244,8 +294,23 @@ body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
   </div>
 </div>
 
+<!-- NAV STICKY -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a class="navbtn" href="#countdown">⏳ Cuenta atrás</a>
+    <a class="navbtn n3" href="#clima">🌤️ Clima</a>
+    <a class="navbtn n2" href="#ruta">🗺️ La ruta</a>
+    <a class="navbtn n4" href="#plan">🏝️ El plan</a>
+    <a class="navbtn n4" href="#animales">🦥 Bingo</a>
+    <a class="navbtn n5" href="#tico">🗣️ Tico</a>
+    <a class="navbtn n5" href="#trivia">🧠 Trivia</a>
+    <a class="navbtn n6" href="#sopa">🔤 Sopa</a>
+    <a class="navbtn n6" href="#cruci">✏️ Crucigrama</a>
+  </div>
+</nav>
+
 <!-- COUNTDOWN -->
-<div class="countdown-box">
+<div class="countdown-box" id="countdown">
   <h3>⏳ ¿Cuánto falta para el viaje?</h3>
   <div class="countdown-nums">
     <div class="count-unit"><span class="count-num" id="cnt-days">--</span><span class="count-label">días</span></div>
@@ -254,8 +319,48 @@ body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
   </div>
 </div>
 
+<!-- CLIMA -->
+<div class="new-section" id="clima">
+  <div class="ns-header azul"><div class="ns-icon">🌤️</div><div><div class="ns-title">¿Qué tiempo hace ahora?</div><div class="ns-sub">Tocá un destino para ver el clima en tiempo real</div></div></div>
+  <div class="ns-body">
+    <div class="clima-cards">
+      <button class="clima-btn" onclick="fetchClima(CLIMA_DESTINOS[0])"><span class="cb-emoji">🐢</span><span class="cb-name">Caribe Sur</span><span class="cb-loc">Puerto Viejo</span></button>
+      <button class="clima-btn" onclick="fetchClima(CLIMA_DESTINOS[1])"><span class="cb-emoji">🌋</span><span class="cb-name">La Fortuna</span><span class="cb-loc">Volcán Arenal</span></button>
+      <button class="clima-btn" onclick="fetchClima(CLIMA_DESTINOS[2])"><span class="cb-emoji">🏝️</span><span class="cb-name">Montezuma</span><span class="cb-loc">Pacífico</span></button>
+      <button class="clima-btn" onclick="fetchClima(CLIMA_DESTINOS[3])"><span class="cb-emoji">✈️</span><span class="cb-name">San José</span><span class="cb-loc">Capital</span></button>
+    </div>
+    <div class="clima-loading" id="clima-loading">⏳ Buscando el clima...</div>
+    <div class="clima-result" id="clima-result">
+      <div class="clima-big-icon" id="clima-icon"></div>
+      <div class="clima-info"><div class="ci-city" id="clima-city"></div><div class="ci-temp" id="clima-temp"></div><div class="ci-desc" id="clima-desc"></div><div class="ci-extra" id="clima-extra"></div></div>
+    </div>
+    <div class="clima-error" id="clima-error">😕 No pudimos obtener el clima. ¿Tienen internet?</div>
+  </div>
+</div>
+
+<!-- MAPA -->
+<div class="map-section" id="ruta">
+  <div class="map-header">
+    <h3>🗺️ Nuestra ruta en Costa Rica</h3>
+    <p>Casi 950km por los dos océanos — movelo y hacé zoom con el dedo 👆</p>
+  </div>
+  <div class="map-container">
+    <div id="leafmap"></div>
+    <div class="map-legend">
+      <span><i class="lg-dot" style="background:#ff6b9d"></i>SJO → Caribe</span>
+      <span><i class="lg-dot" style="background:#ff9a5c"></i>→ La Fortuna</span>
+      <span><i class="lg-dot" style="background:#06d6a0"></i>→ Pacífico</span>
+      <span><i class="lg-dot" style="background:#64d4f4"></i>⛴️ Ferry</span>
+    </div>
+    <div class="map-links">
+      <a class="map-link-btn gm" href="https://maps.app.goo.gl/UuCEigGLpA9V7cJM6" target="_blank" rel="noopener">📍 Shawandha Lodge</a>
+      <a class="map-link-btn" href="https://www.google.com/maps/dir/San+Jos%C3%A9,+Costa+Rica/Puerto+Viejo+de+Talamanca/La+Fortuna/Montezuma,+Puntarenas" target="_blank" rel="noopener">🚗 Ruta en Google Maps</a>
+    </div>
+  </div>
+</div>
+
 <!-- BLOQUE 1: CARIBE SUR -->
-<div class="sec-hdr caribe"><div class="sec-big-emoji">🐢</div><h2>🌊 Bloque 1 — Caribe Sur</h2><p class="tag">La costa del Caribe — tortugas, selva y mar turquesa • En auto 🚗 • ~4 días</p></div>
+<div class="sec-hdr caribe" id="plan"><div class="sec-big-emoji">🐢</div><h2>🌊 Bloque 1 — Caribe Sur</h2><p class="tag">Tortugas, selva y mar turquesa • En auto 🚗 • ~4 días</p></div>
 <div class="days-wrap">
   <div class="lodge-banner lb-caribe">🏠 Nos alojamos en <strong>Shawandha Lodge</strong> — un lodge rodeado de selva tropical, cerca de Puerto Viejo. ¡Con animales en el jardín y el mar a pocos minutos!</div>
   <div class="days-grid">
@@ -267,7 +372,7 @@ body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
 </div>
 
 <!-- BLOQUE 2: LA FORTUNA -->
-<div class="sec-hdr fortuna"><div class="sec-big-emoji">🌋</div><h2>🌋 Bloque 2 — La Fortuna & Arenal</h2><p class="tag">El volcán más famoso de Costa Rica y aguas mágicas • En auto 🚗 • ~3 días</p></div>
+<div class="sec-hdr fortuna"><div class="sec-big-emoji">🌋</div><h2>🌋 Bloque 2 — La Fortuna & Arenal</h2><p class="tag">El volcán más famoso y aguas mágicas • En auto 🚗 • ~3 días</p></div>
 <div class="days-wrap">
   <div class="lodge-banner lb-fortuna">🏠 Nos alojamos en <strong>Villa Sapiens Arenal</strong> — ¡villa con piscina propia y jardín con tucanes y colibríes! 🌋 Con vista al Volcán Arenal. ¡Y llega el pelado! 🎉</div>
   <div class="days-grid">
@@ -278,7 +383,7 @@ body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
 </div>
 
 <!-- BLOQUE 3: PACÍFICO -->
-<div class="sec-hdr pacifico"><div class="sec-big-emoji">🌊</div><h2>🌅 Bloque 3 — El Pacífico</h2><p class="tag">Playas del Pacífico costarricense — ¡aún elegimos el destino exacto! • ~3 días</p></div>
+<div class="sec-hdr pacifico"><div class="sec-big-emoji">🌊</div><h2>🌅 Bloque 3 — El Pacífico</h2><p class="tag">Playas del Pacífico — ¡aún elegimos el destino exacto! • ~3 días</p></div>
 <div class="pac-wrap">
   <div class="pac-notice"><div style="font-family:'Baloo 2',cursive;font-size:17px;font-weight:800;color:#5a3000;margin-bottom:4px">🗺️ ¡Todavía estamos eligiendo!</div><div style="font-size:13px;color:#7a5c00;line-height:1.6">Tenemos dos opciones hermosas. Las dos tienen playa, animales y naturaleza increíble.<br>¡Lo decidimos durante el viaje según cómo venga el grupo!</div></div>
   <div class="pac-grid">
@@ -297,345 +402,16 @@ body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
   </div>
 </div>
 
-<!-- MAPA -->
-<div class="map-section">
-  <div class="map-header">
-    <h3>🗺️ Nuestra ruta en Costa Rica</h3>
-    <p>Casi 950km recorriendo los dos océanos — ¡Caribe y Pacífico en el mismo viaje!</p>
-  </div>
-  <div class="map-container">
-    <svg viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:100%;border-radius:12px;display:block;background:#1a7ab8">
-
-      <!-- ═══ OCEAN GRADIENTS ═══ -->
-      <defs>
-        <linearGradient id="pacGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style="stop-color:#0d5a8a;stop-opacity:1"/>
-          <stop offset="100%" style="stop-color:#1a7ab8;stop-opacity:1"/>
-        </linearGradient>
-        <linearGradient id="carGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style="stop-color:#1a7ab8;stop-opacity:1"/>
-          <stop offset="100%" style="stop-color:#2196c4;stop-opacity:1"/>
-        </linearGradient>
-        <linearGradient id="crGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style="stop-color:#2d8a4f;stop-opacity:1"/>
-          <stop offset="100%" style="stop-color:#4caf72;stop-opacity:1"/>
-        </linearGradient>
-        <linearGradient id="neighbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style="stop-color:#7ab87a;stop-opacity:1"/>
-          <stop offset="100%" style="stop-color:#8ec98e;stop-opacity:1"/>
-        </linearGradient>
-        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="rgba(0,0,0,0.3)"/>
-        </filter>
-        <filter id="pinShadow">
-          <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.4)"/>
-        </filter>
-      </defs>
-
-      <!-- ═══ OCEAN BASE ═══ -->
-      <!-- Pacific -->
-      <rect width="700" height="480" fill="url(#pacGrad)"/>
-      <!-- Caribbean (right side) -->
-      <rect x="420" y="0" width="280" height="480" fill="url(#carGrad)" opacity="0.6"/>
-
-      <!-- ═══ OCEAN LABELS ═══ -->
-      <text x="60" y="280" font-family="Georgia,serif" font-size="13" fill="rgba(255,255,255,0.45)" font-style="italic" font-weight="bold" transform="rotate(-25,60,280)">OCÉANO</text>
-      <text x="40" y="300" font-family="Georgia,serif" font-size="13" fill="rgba(255,255,255,0.45)" font-style="italic" font-weight="bold" transform="rotate(-25,40,300)">PACÍFICO</text>
-      <text x="570" y="120" font-family="Georgia,serif" font-size="13" fill="rgba(255,255,255,0.45)" font-style="italic" font-weight="bold">MAR</text>
-      <text x="555" y="138" font-family="Georgia,serif" font-size="13" fill="rgba(255,255,255,0.45)" font-style="italic" font-weight="bold">CARIBE</text>
-
-      <!-- ═══ NICARAGUA — northern neighbor ═══ -->
-      <path d="
-        M 145,18 L 210,15 L 280,18 L 340,22 L 390,28 L 430,35 L 455,42 L 462,52
-        L 458,62 L 450,68 L 440,72 L 420,75 L 400,78 L 375,76 L 350,72
-        L 320,70 L 295,74 L 270,80 L 248,88 L 230,95 L 215,98 L 198,95
-        L 180,88 L 165,80 L 152,70 L 142,58 L 138,45 L 140,32 Z
-      " fill="url(#neighbGrad)" stroke="#5a9a5a" stroke-width="1" filter="url(#shadow)"/>
-      <text x="295" y="58" font-family="Arial" font-size="12" fill="white" font-weight="bold" text-anchor="middle" opacity="0.9">NICARAGUA</text>
-
-      <!-- Lake Nicaragua -->
-      <ellipse cx="320" cy="68" rx="22" ry="12" fill="#1a7ab8" opacity="0.7"/>
-
-      <!-- ═══ COSTA RICA — accurate outline ═══ -->
-      <!-- Based on real geography:
-           NW: Guanacaste Peninsula jutting into Pacific
-           Central: Cordillera splitting the country
-           Caribbean coast: relatively straight NE to SE
-           Pacific coast: irregular with Peninsula de Osa in south
-           SE tip: connects to Panama -->
-      <path d="
-        M 198,95
-        L 215,98 L 230,95
-        C 240,93 252,90 265,88
-        C 280,85 298,83 315,82
-        C 332,81 348,82 362,85
-        C 378,88 392,93 405,98
-        C 415,103 422,110 425,118
-        C 428,128 424,138 418,146
-        C 412,154 404,160 398,168
-        C 392,176 388,185 390,195
-        C 392,205 400,214 406,224
-        C 412,234 415,245 412,256
-        C 409,267 402,276 394,284
-        C 386,292 377,298 368,304
-        C 358,310 348,315 338,318
-        C 328,321 318,322 308,320
-        C 298,318 290,313 283,307
-        C 276,301 271,293 265,286
-        C 259,279 253,272 246,266
-        C 239,260 232,255 225,250
-        C 218,245 212,239 207,233
-        C 202,227 198,220 195,213
-        C 192,206 190,199 188,192
-        C 186,185 185,178 183,171
-        C 181,164 178,157 175,150
-        C 172,143 168,136 164,130
-        C 160,124 156,118 153,112
-        C 150,106 148,100 147,94
-        C 146,88 147,82 149,77
-        L 152,70 L 165,80 L 180,88 Z
-      " fill="url(#crGrad)" stroke="#1e6b38" stroke-width="1.5" filter="url(#shadow)"/>
-
-      <!-- Guanacaste Peninsula (NW bulge into Pacific) -->
-      <path d="
-        M 175,120 C 165,118 155,115 147,110
-        C 138,105 130,98 125,92
-        C 120,86 118,79 122,74
-        C 126,69 134,66 142,67
-        C 148,68 152,70 152,70
-        L 149,77 C 147,82 146,88 147,94
-        C 148,100 150,106 153,112
-        C 156,118 160,124 164,130
-        C 168,136 172,143 175,150
-        Z
-      " fill="url(#crGrad)" stroke="#1e6b38" stroke-width="1.5"/>
-
-      <!-- Peninsula de Osa (SW) -->
-      <path d="
-        M 215,290 C 210,295 205,302 200,308
-        C 196,314 193,320 196,326
-        C 199,332 207,335 215,333
-        C 223,331 229,325 232,319
-        C 235,313 234,306 230,300
-        C 226,294 220,290 215,290 Z
-      " fill="url(#crGrad)" stroke="#1e6b38" stroke-width="1.5"/>
-
-      <!-- Cordillera / mountain ridge hint -->
-      <path d="M 260,90 C 265,110 270,135 272,160 C 274,185 272,210 268,235 C 265,255 260,272 255,285"
-            stroke="#1e6b38" stroke-width="2" fill="none" opacity="0.35" stroke-dasharray="4,3"/>
-
-      <!-- ═══ PANAMA — southern neighbor ═══ -->
-      <path d="
-        M 308,320 C 318,322 328,321 338,318
-        C 348,315 358,310 368,304
-        C 378,298 386,292 394,284
-        C 402,276 409,267 412,256
-        C 415,247 416,242 420,240
-        C 428,238 440,240 455,242
-        C 470,244 485,248 495,255
-        C 505,262 510,272 505,282
-        C 500,292 488,298 476,304
-        C 464,310 450,315 436,318
-        C 422,321 408,323 394,326
-        C 380,329 366,333 352,338
-        C 338,343 324,350 310,355
-        C 296,360 283,363 275,360
-        C 267,357 263,350 262,343
-        C 261,336 264,330 268,325
-        C 273,319 280,315 286,312
-        C 292,309 300,308 308,320 Z
-      " fill="url(#neighbGrad)" stroke="#5a9a5a" stroke-width="1" filter="url(#shadow)"/>
-      <text x="420" y="295" font-family="Arial" font-size="12" fill="white" font-weight="bold" opacity="0.9">PANAMÁ</text>
-
-      <!-- ═══ GOLFO DE NICOYA (for ferry) ═══ -->
-      <path d="M 153,190 C 148,195 143,202 140,210 C 137,218 137,226 140,233
-               C 143,240 148,245 152,250 C 156,245 162,240 165,233
-               C 168,226 167,218 164,210 C 161,202 157,195 153,190 Z"
-            fill="#1a7ab8" opacity="0.6" stroke="#0d5a8a" stroke-width="1"/>
-      <text x="142" y="220" font-family="Arial" font-size="7" fill="rgba(255,255,255,0.8)" font-style="italic" text-anchor="middle">Golfo</text>
-      <text x="142" y="230" font-family="Arial" font-size="7" fill="rgba(255,255,255,0.8)" font-style="italic" text-anchor="middle">Nicoya</text>
-
-      <!-- ═══ COAST TEXTURE DOTS ═══ -->
-      <g opacity="0.12" fill="white">
-        <circle cx="100" cy="180" r="2"/><circle cx="108" cy="195" r="1.5"/>
-        <circle cx="95" cy="210" r="2"/><circle cx="105" cy="225" r="1.5"/>
-        <circle cx="620" cy="140" r="2"/><circle cx="610" cy="155" r="1.5"/>
-        <circle cx="625" cy="168" r="2"/><circle cx="615" cy="183" r="1.5"/>
-      </g>
-
-      <!-- ═══ BORDER NICARAGUA / CR ═══ -->
-      <path d="M 198,95 L 215,98 L 230,95 C 245,92 260,88 280,86 C 300,84 320,82 340,82 C 360,82 378,85 395,90 C 410,95 422,105 428,118"
-            stroke="#1e6b38" stroke-width="2" fill="none" stroke-dasharray="6,3" opacity="0.7"/>
-
-      <!-- ═══ ANIMATED ROUTE ═══ -->
-      <!-- Leg 1: SJO → Puerto Viejo (Caribe) — pink -->
-      <path d="M 282,188 C 300,182 320,170 345,158 C 368,147 390,136 412,124 C 428,115 440,108 450,102"
-            stroke="#ff6b9d" stroke-width="4" fill="none" stroke-dasharray="10,6" stroke-linecap="round">
-        <animate attributeName="stroke-dashoffset" from="300" to="0" dur="4s" repeatCount="indefinite"/>
-      </path>
-
-      <!-- Leg 2: Puerto Viejo → La Fortuna — orange -->
-      <path d="M 450,102 C 435,110 415,120 395,132 C 375,144 355,154 338,162 C 320,170 305,178 295,185 L 282,188"
-            stroke="#ff9a5c" stroke-width="4" fill="none" stroke-dasharray="10,6" stroke-linecap="round">
-        <animate attributeName="stroke-dashoffset" from="300" to="0" dur="4s" begin="1.5s" repeatCount="indefinite"/>
-      </path>
-
-      <!-- Leg 3: La Fortuna → Puntarenas — yellow -->
-      <path d="M 222,173 C 215,185 208,198 202,213 C 197,226 194,238 194,250"
-            stroke="#ffd166" stroke-width="4" fill="none" stroke-dasharray="10,6" stroke-linecap="round">
-        <animate attributeName="stroke-dashoffset" from="200" to="0" dur="4s" begin="3s" repeatCount="indefinite"/>
-      </path>
-
-      <!-- Ferry crossing (blue dashed) -->
-      <path d="M 194,250 C 183,252 172,253 163,255 C 154,257 147,260 143,265 C 148,268 156,268 165,270 C 174,272 182,276 188,282"
-            stroke="#64d4f4" stroke-width="3" fill="none" stroke-dasharray="6,4" opacity="0.9">
-        <animate attributeName="stroke-dashoffset" from="150" to="0" dur="3s" begin="4s" repeatCount="indefinite"/>
-      </path>
-
-      <!-- Leg 4: Montezuma → SJO — teal -->
-      <path d="M 188,282 C 200,278 215,272 232,266 C 248,260 263,255 274,248 C 282,242 285,235 283,225 C 281,215 278,205 280,196 L 282,188"
-            stroke="#06d6a0" stroke-width="4" fill="none" stroke-dasharray="10,6" stroke-linecap="round">
-        <animate attributeName="stroke-dashoffset" from="300" to="0" dur="4s" begin="5s" repeatCount="indefinite"/>
-      </path>
-
-      <!-- ═══ LOCATION PINS ═══ -->
-      <!-- SJO — San José (star shape, central) -->
-      <g filter="url(#pinShadow)">
-        <circle cx="282" cy="188" r="13" fill="#1a3a2a" stroke="white" stroke-width="2.5"/>
-        <text x="282" y="192" font-family="Arial" font-size="9" fill="white" font-weight="bold" text-anchor="middle">SJO</text>
-      </g>
-      <rect x="248" y="202" width="68" height="18" rx="5" fill="white" opacity="0.92"/>
-      <text x="282" y="215" font-family="Arial" font-size="10" fill="#1a3a2a" font-weight="bold" text-anchor="middle">San José ✈️</text>
-
-      <!-- 1 — Caribe Sur / Puerto Viejo -->
-      <g filter="url(#pinShadow)">
-        <circle cx="450" cy="102" r="13" fill="#06d6a0" stroke="white" stroke-width="2.5"/>
-        <text x="450" y="107" font-family="Arial" font-size="10" fill="white" font-weight="bold" text-anchor="middle">1</text>
-      </g>
-      <rect x="408" y="78" width="84" height="19" rx="5" fill="#06d6a0" opacity="0.92"/>
-      <text x="450" y="91" font-family="Arial" font-size="10" fill="white" font-weight="bold" text-anchor="middle">🌊 Caribe Sur</text>
-
-      <!-- 2 — La Fortuna -->
-      <g filter="url(#pinShadow)">
-        <circle cx="222" cy="173" r="13" fill="#f77f00" stroke="white" stroke-width="2.5"/>
-        <text x="222" y="178" font-family="Arial" font-size="10" fill="white" font-weight="bold" text-anchor="middle">2</text>
-      </g>
-      <rect x="172" y="150" width="90" height="19" rx="5" fill="#f77f00" opacity="0.92"/>
-      <text x="217" y="163" font-family="Arial" font-size="10" fill="white" font-weight="bold" text-anchor="middle">🌋 La Fortuna</text>
-
-      <!-- Puntarenas (ferry departure) -->
-      <g filter="url(#pinShadow)">
-        <circle cx="194" cy="250" r="8" fill="#1a6b8a" stroke="white" stroke-width="2"/>
-        <text x="194" y="254" font-family="Arial" font-size="7" fill="white" font-weight="bold" text-anchor="middle">⛴️</text>
-      </g>
-      <rect x="158" y="260" width="72" height="15" rx="4" fill="#1a6b8a" opacity="0.88"/>
-      <text x="194" y="271" font-family="Arial" font-size="9" fill="white" font-weight="bold" text-anchor="middle">Puntarenas</text>
-
-      <!-- 3 — Montezuma -->
-      <g filter="url(#pinShadow)">
-        <circle cx="188" cy="282" r="13" fill="#f7971e" stroke="white" stroke-width="2.5"/>
-        <text x="188" y="287" font-family="Arial" font-size="10" fill="white" font-weight="bold" text-anchor="middle">3</text>
-      </g>
-      <rect x="145" y="297" width="86" height="19" rx="5" fill="#f7971e" opacity="0.92"/>
-      <text x="188" y="310" font-family="Arial" font-size="10" fill="#3d2000" font-weight="bold" text-anchor="middle">🌅 Montezuma</text>
-
-      <!-- ═══ KM / TIME LABELS ═══ -->
-      <g font-family="Arial" font-size="9" font-weight="bold" fill="white" opacity="0.85">
-        <rect x="342" y="120" width="72" height="14" rx="3" fill="rgba(0,0,0,0.35)"/>
-        <text x="378" y="131" text-anchor="middle">277km · 4.5hs</text>
-        <rect x="237" y="155" width="72" height="14" rx="3" fill="rgba(0,0,0,0.35)"/>
-        <text x="273" y="166" text-anchor="middle">272km · 5hs</text>
-        <rect x="123" y="253" width="50" height="13" rx="3" fill="rgba(0,0,0,0.35)"/>
-        <text x="148" y="263" text-anchor="middle">ferry ⛴️</text>
-        <rect x="222" y="238" width="70" height="14" rx="3" fill="rgba(0,0,0,0.35)"/>
-        <text x="257" y="249" text-anchor="middle">226km · 4.5hs</text>
-      </g>
-
-      <!-- ═══ LEGEND ═══ -->
-      <rect x="512" y="350" width="178" height="122" rx="10" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
-      <text x="601" y="368" font-family="Arial" font-size="10" fill="white" font-weight="bold" text-anchor="middle" opacity="0.9">RUTA DEL VIAJE</text>
-      <g font-family="Arial" font-size="9" fill="white" opacity="0.85">
-        <line x1="522" y1="382" x2="544" y2="382" stroke="#ff6b9d" stroke-width="3" stroke-dasharray="6,3"/>
-        <text x="550" y="386">SJO → Caribe Sur</text>
-        <line x1="522" y1="398" x2="544" y2="398" stroke="#ff9a5c" stroke-width="3" stroke-dasharray="6,3"/>
-        <text x="550" y="402">→ La Fortuna</text>
-        <line x1="522" y1="414" x2="544" y2="414" stroke="#ffd166" stroke-width="3" stroke-dasharray="6,3"/>
-        <text x="550" y="418">→ Puntarenas</text>
-        <line x1="522" y1="430" x2="544" y2="430" stroke="#64d4f4" stroke-width="3" stroke-dasharray="5,3"/>
-        <text x="550" y="434">Ferry ⛴️</text>
-        <line x1="522" y1="446" x2="544" y2="446" stroke="#06d6a0" stroke-width="3" stroke-dasharray="6,3"/>
-        <text x="550" y="450">→ regreso SJO</text>
-        <text x="601" y="464" text-anchor="middle" font-size="8" opacity="0.65">~950km en total</text>
-      </g>
-
-      <!-- ═══ COMPASS ═══ -->
-      <g transform="translate(630,50)">
-        <circle r="18" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-        <polygon points="0,-14 4,0 0,4 -4,0" fill="white" opacity="0.9"/>
-        <polygon points="0,14 4,0 0,-4 -4,0" fill="rgba(255,255,255,0.4)"/>
-        <polygon points="-14,0 0,4 4,0 0,-4" fill="rgba(255,255,255,0.4)"/>
-        <polygon points="14,0 0,-4 -4,0 0,4" fill="rgba(255,255,255,0.4)"/>
-        <text x="0" y="-17" font-family="Arial" font-size="8" fill="white" font-weight="bold" text-anchor="middle">N</text>
-      </g>
-
-      <!-- Scale bar -->
-      <g transform="translate(520,440)">
-        <line x1="0" y1="0" x2="60" y2="0" stroke="white" stroke-width="2" opacity="0.6"/>
-        <line x1="0" y1="-4" x2="0" y2="4" stroke="white" stroke-width="2" opacity="0.6"/>
-        <line x1="60" y1="-4" x2="60" y2="4" stroke="white" stroke-width="2" opacity="0.6"/>
-        <text x="30" y="-7" font-family="Arial" font-size="8" fill="white" text-anchor="middle" opacity="0.7">~150 km</text>
-      </g>
-
-    </svg>
-
-    <div class="map-links">
-      <a class="map-link-btn" href="https://www.google.com/maps/d/u/0/edit?hl=es&mid=1BpQjtGTSjlLcHrHZuVLHnN0Ty54" target="_blank">🗺️ Ver mapa completo</a>
-      <a class="map-link-btn gm" href="https://maps.app.goo.gl/UuCEigGLpA9V7cJM6" target="_blank">📍 Shawandha Lodge</a>
-      <a class="map-link-btn" href="https://goo.gl/maps/LaFortuna" target="_blank">📍 La Fortuna</a>
-      <a class="map-link-btn gm" href="https://maps.app.goo.gl/Montezuma" target="_blank">📍 Montezuma</a>
-    </div>
-  </div>
-</div>
-
-<!-- ══ CLIMA ══ -->
-<div class="new-section">
-  <div class="ns-header azul"><div class="ns-icon">🌤️</div><div><div class="ns-title">¿Qué tiempo hace ahora?</div><div class="ns-sub">Tocá un destino para ver el clima en tiempo real durante el viaje</div></div></div>
+<!-- ANIMALES -->
+<div class="new-section" id="animales">
+  <div class="ns-header rojo"><div class="ns-icon">🦥</div><div><div class="ns-title">Bingo de animales</div><div class="ns-sub">Tocá cada animal cuando lo veas — ¡queda guardado!</div></div></div>
   <div class="ns-body">
-    <div class="clima-cards">
-      <button class="clima-btn" onclick="fetchClima(CLIMA_DESTINOS[0])"><span class="cb-emoji">🐢</span><span class="cb-name">Caribe Sur</span><span class="cb-loc">Puerto Viejo</span></button>
-      <button class="clima-btn" onclick="fetchClima(CLIMA_DESTINOS[1])"><span class="cb-emoji">🌋</span><span class="cb-name">La Fortuna</span><span class="cb-loc">Volcán Arenal</span></button>
-      <button class="clima-btn" onclick="fetchClima(CLIMA_DESTINOS[2])"><span class="cb-emoji">🏝️</span><span class="cb-name">Montezuma</span><span class="cb-loc">Pacífico</span></button>
-      <button class="clima-btn" onclick="fetchClima(CLIMA_DESTINOS[3])"><span class="cb-emoji">✈️</span><span class="cb-name">San José</span><span class="cb-loc">Capital</span></button>
-    </div>
-    <div class="clima-loading" id="clima-loading">⏳ Buscando el clima...</div>
-    <div class="clima-result" id="clima-result">
-      <div class="clima-big-icon" id="clima-icon"></div>
-      <div class="clima-info"><div class="ci-city" id="clima-city"></div><div class="ci-temp" id="clima-temp"></div><div class="ci-desc" id="clima-desc"></div><div class="ci-extra" id="clima-extra"></div></div>
-    </div>
-    <div class="clima-error" id="clima-error">😕 No pudimos obtener el clima. ¿Tienen internet?</div>
-  </div>
-</div>
-
-<!-- ══ MOCHILA ══ -->
-<div class="new-section">
-  <div class="ns-header verde"><div class="ns-icon">🎒</div><div><div class="ns-title">Mi mochila de aventurera</div><div class="ns-sub">Tildá cada cosa que ya tenés lista para el viaje</div></div></div>
-  <div class="ns-body">
-    <div class="mochila-progress"><div class="mochila-bar" id="mochila-bar"></div></div>
-    <div class="mochila-pct" id="mochila-pct">0 de 0 cosas listas</div>
-    <div class="mochila-cats" id="mochila-cats"></div>
-    <div class="mochila-confetti" id="mochila-confetti">🎉 ¡¡MOCHILA LISTA!! ¡¡Estás lista para la aventura!! 🌴🦥🌊</div>
-  </div>
-</div>
-
-<!-- ══ ANIMALES ══ -->
-<div class="new-section">
-  <div class="ns-header rojo"><div class="ns-icon">🦥</div><div><div class="ns-title">Bingo de animales</div><div class="ns-sub">¿Cuántos vas a ver? Tocá cada animal cuando lo encuentres en el viaje</div></div></div>
-  <div class="ns-body">
-    <p class="animales-intro">Costa Rica tiene el 5% de la biodiversidad del planeta. ¡Tocá cada animal para saber más y marcalo cuando lo veas! 👀</p>
+    <p class="animales-intro">Costa Rica tiene el 5% de la biodiversidad del planeta. Tocá cada animal para saber más y marcalo cuando lo veas. Tus marcas se guardan solas. 👀</p>
     <div class="animales-progress">
       <div class="animales-bar-wrap"><div class="animales-bar" id="animales-bar"></div></div>
-      <div class="animales-count" id="animales-count">0 / 24 vistos 🌟</div>
+      <div class="animales-count" id="animales-count">0 / 24 🌟</div>
     </div>
+    <div class="animales-loading" id="animales-loading">⏳ Cargando tus marcas...</div>
     <div class="animales-grid" id="animales-grid"></div>
   </div>
 </div>
@@ -650,13 +426,13 @@ body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
   </div>
 </div>
 
-<!-- ══ TICO WORDS ══ -->
-<div class="new-section">
+<!-- TICO WORDS -->
+<div class="new-section" id="tico">
   <div class="ns-header morado"><div class="ns-icon">🗣️</div><div><div class="ns-title">¡Hablar como un tico!</div><div class="ns-sub">Tocá cada palabra para ver qué significa</div></div></div>
   <div class="ns-body">
     <div class="tico-grid">
       <div class="tico-card tc1" onclick="toggleTico(this)"><div class="tico-star">🌟</div><div class="tico-word">¡Pura vida!</div><div class="tico-phonetic">pu-ra vi-da</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">La frase más usada de Costa Rica. Significa <strong>todo bien, hola, gracias, adiós</strong> y todo lo demás. ¡Sirve para cualquier situación!</div></div>
-      <div class="tico-card tc2" onclick="toggleTico(this)"><div class="tico-word">¡Tuanis!</div><div class="tico-phonetic">tua-nis</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Significa <strong>"qué bueno", "qué chido", "genial"</strong>. Si algo te parece increíble: "¡Tuanis mae!" y todos van a entender.</div></div>
+      <div class="tico-card tc2" onclick="toggleTico(this)"><div class="tico-word">¡Tuanis!</div><div class="tico-phonetic">tua-nis</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Significa <strong>"qué bueno", "genial"</strong>. Si algo te parece increíble: "¡Tuanis mae!" y todos van a entender.</div></div>
       <div class="tico-card tc3" onclick="toggleTico(this)"><div class="tico-word">Mae</div><div class="tico-phonetic">mae (rima con "rae")</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Es como el <strong>"che"</strong> uruguayo. Se usa entre amigos para todo: "¡Mae, mirá ese perezoso!" o "¿Cómo estás, mae?"</div></div>
       <div class="tico-card tc4" onclick="toggleTico(this)"><div class="tico-word">Chunche</div><div class="tico-phonetic">chun-che</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Significa <strong>"cosa"</strong> cuando no sabés el nombre. "Pasame ese chunche" o "¿Qué es ese chunche verde que vuela ahí?"</div></div>
       <div class="tico-card tc5" onclick="toggleTico(this)"><div class="tico-word">¡Qué nota!</div><div class="tico-phonetic">qué no-ta</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Significa <strong>"qué increíble"</strong>. Si ven un animal raro en la selva: "¡Qué nota ese tucán!"</div></div>
@@ -669,17 +445,18 @@ body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
       <div class="tico-card tc2" onclick="toggleTico(this)"><div class="tico-word">Macha / Macho</div><div class="tico-phonetic">ma-cha / ma-cho</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Le dicen así a las personas <strong>rubias o de piel clara</strong>. "¡Hola macha!" es un piropo, no una ofensa. ¡Es muy simpático!</div></div>
       <div class="tico-card tc3" onclick="toggleTico(this)"><div class="tico-word">Con mucho gusto</div><div class="tico-phonetic">con mu-cho gus-to</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">La forma tica de decir <strong>"de nada"</strong>. Si agradecés algo, siempre te responden "¡con mucho gusto!" con una sonrisa enorme.</div></div>
       <div class="tico-card tc4" onclick="toggleTico(this)"><div class="tico-word">Suave</div><div class="tico-phonetic">sua-ve</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Significa <strong>"esperá", "para un poco", "tranquilo"</strong>. Si alguien va muy rápido: "¡Suave mae, suave!" Es muy gracioso decirlo.</div></div>
-      <div class="tico-card tc5" onclick="toggleTico(this)"><div class="tico-word">Zarpe</div><div class="tico-phonetic">zar-pe</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Significa <strong>"la última de algo"</strong>. "Tomemos el zarpe" = tomemos el último. También: "fue un zarpe" = fue lo máximo, lo mejor del viaje.</div></div>
+      <div class="tico-card tc5" onclick="toggleTico(this)"><div class="tico-word">Zarpe</div><div class="tico-phonetic">zar-pe</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Significa <strong>"la última de algo"</strong>. "Tomemos el zarpe" = tomemos el último. También: "fue un zarpe" = fue lo máximo del viaje.</div></div>
       <div class="tico-card tc1" onclick="toggleTico(this)"><div class="tico-word">¡Qué chiva!</div><div class="tico-phonetic">qué chi-va</div><div class="tico-tap">TAP PARA VER</div><div class="tico-reveal">Significa <strong>"qué buena onda", "qué cool"</strong>. Si algo les encanta: "¡Qué chiva este perezoso mae!" Funciona para personas y cosas.</div></div>
     </div>
   </div>
 </div>
 
 <!-- TRIVIA -->
-<div class="trivia-section">
+<div class="trivia-section" id="trivia">
   <div class="trivia-header">
     <h3>🧠 ¡Trivia de Costa Rica!</h3>
-    <p>¿Cuánto saben de Costa Rica? ¡Respondan las preguntas y descubran datos increíbles del viaje!</p>
+    <p>Cada partida saca 15 preguntas al azar de un montón — ¡nunca es igual!</p>
+    <span class="offline-badge">📴 Funciona sin internet</span>
   </div>
   <div class="trivia-score-bar">
     <span>Pregunta <span id="q-current">1</span> de <span id="q-total">15</span></span>
@@ -696,386 +473,412 @@ body{font-family:'Nunito',sans-serif;background:#fff9f0;overflow-x:hidden}
   </div>
 </div>
 
+<!-- SOPA DE LETRAS -->
+<div class="new-section" id="sopa">
+  <div class="ns-header naranja"><div class="ns-icon">🔤</div><div><div class="ns-title">Sopa de letras</div><div class="ns-sub">Encontrá las palabras escondidas — ¡deslizá el dedo!</div></div></div>
+  <div class="ns-body">
+    <div class="game-controls">
+      <button class="game-btn" onclick="newSopa()">🎲 Nueva sopa</button>
+      <button class="game-btn ghost" onclick="newSopa()" id="sopa-reset">🔄 Reiniciar</button>
+    </div>
+    <p class="animales-intro" style="margin-bottom:12px">Tocá la primera letra y deslizá hasta la última (en línea recta: →, ↓ o en diagonal ↘). ¡Las palabras pueden estar al derecho o al revés!</p>
+    <div class="sopa-wrap">
+      <div class="sopa-grid" id="sopa-grid"></div>
+    </div>
+    <div class="sopa-words" id="sopa-words"></div>
+    <div class="sopa-win" id="sopa-win">🎉 ¡Las encontraste todas! ¡Sos un crack! 🌟</div>
+  </div>
+</div>
+
+<!-- CRUCIGRAMA -->
+<div class="new-section" id="cruci">
+  <div class="ns-header naranja"><div class="ns-icon">✏️</div><div><div class="ns-title">Crucigrama</div><div class="ns-sub">Completá las palabras con las pistas de abajo</div></div></div>
+  <div class="ns-body">
+    <div class="game-controls">
+      <button class="game-btn" onclick="nextCruci()">🎲 Otro crucigrama</button>
+      <button class="game-btn ghost" onclick="checkCruci()">✅ Revisar</button>
+    </div>
+    <div class="cruci-wrap">
+      <div class="cruci-grid" id="cruci-grid"></div>
+    </div>
+    <div class="cruci-win" id="cruci-win">🎉 ¡Crucigrama completo! ¡Bravo! 🏆</div>
+    <div class="cruci-clues" id="cruci-clues"></div>
+  </div>
+</div>
+
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Volver arriba">↑</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ── COUNTDOWN ──
-function updateCountdown() {
-  const target = new Date('2026-06-24T08:00:00');
-  const now = new Date();
-  const diff = target - now;
-  if (diff <= 0) {
-    document.getElementById('cnt-days').textContent = '¡YA!';
-    document.getElementById('cnt-hours').textContent = '🎉';
-    document.getElementById('cnt-mins').textContent = '🎉';
-    return;
-  }
-  document.getElementById('cnt-days').textContent = Math.floor(diff / 86400000);
-  document.getElementById('cnt-hours').textContent = Math.floor((diff % 86400000) / 3600000);
-  document.getElementById('cnt-mins').textContent = Math.floor((diff % 3600000) / 60000);
+function updateCountdown(){
+  const target=new Date('2026-06-24T08:00:00'), now=new Date(), diff=target-now;
+  if(diff<=0){document.getElementById('cnt-days').textContent='¡YA!';document.getElementById('cnt-hours').textContent='🎉';document.getElementById('cnt-mins').textContent='🎉';return;}
+  document.getElementById('cnt-days').textContent=Math.floor(diff/86400000);
+  document.getElementById('cnt-hours').textContent=Math.floor((diff%86400000)/3600000);
+  document.getElementById('cnt-mins').textContent=Math.floor((diff%3600000)/60000);
 }
-updateCountdown();
-setInterval(updateCountdown, 60000);
+updateCountdown();setInterval(updateCountdown,60000);
 
-// ── TRIVIA DATA ──
-const allQuestions = [
-  { q:"¿Cuántas horas al día duermen los perezosos?", opts:["6 horas","12 horas","20 horas","24 horas"], correct:2, fact:"¡Los perezosos duermen hasta 20 horas por día! Y bajan del árbol al suelo solo 1 vez por semana para ir al baño. Son los animales más lentos del mundo." },
-  { q:"¿De qué color es el Río Celeste y por qué?", opts:["Verde por las algas","Azul eléctrico por reacción volcánica","Rojo por el barro","Transparente y parece azul por el cielo"], correct:1, fact:"¡El Río Celeste es azul eléctrico por una reacción química entre minerales volcánicos! No existe otro río de ese color en el mundo. Está dentro del Parque Nacional Volcán Tenorio." },
-  { q:"¿Cuántos volcanes tiene Costa Rica?", opts:["5 volcanes","20 volcanes","61 volcanes","100 volcanes"], correct:2, fact:"¡Costa Rica tiene 61 volcanes! El más famoso es el Arenal, que tiene 1.670 metros de altura y estuvo activo hasta 2010. Lo van a ver de fondo desde la villa." },
-  { q:"¿Cuántas especies de mariposas hay en Costa Rica?", opts:["50 especies","300 especies","1.200 especies","50 especies"], correct:2, fact:"¡Más de 1.200 especies de mariposas! Eso es más que en todo el continente europeo junto. Van a ver muchas volando en la selva del Caribe." },
-  { q:"¿Desde cuándo Costa Rica no tiene ejército?", opts:["Desde 1900","Desde 1948","Desde 1980","Siempre lo tuvo"], correct:1, fact:"¡Costa Rica abolió su ejército en 1948! Es uno de los pocos países del mundo sin fuerzas armadas. Usan ese dinero para educación y salud. Por eso es tan tranquilo y feliz." },
-  { q:"¿Qué porcentaje de su electricidad produce Costa Rica con energía renovable?", opts:["30%","60%","85%","Casi el 100%"], correct:3, fact:"¡Costa Rica produce casi el 100% de su electricidad con energía renovable! Usan ríos, viento y volcanes. Es uno de los países más verdes del planeta." },
-  { q:"¿Cuántas especies de aves hay en Costa Rica?", opts:["200 especies","500 especies","900 especies","2000 especies"], correct:2, fact:"¡Más de 900 especies de aves! Eso es más que en toda América del Norte junta. Van a ver tucanes, loros, colibríes y aves rarísimas. ¡Tengan los ojos bien abiertos!" },
-  { q:"¿Por qué la rana venenosa roja y azul de Costa Rica es famosa?", opts:["Es la más grande del mundo","Es tan tóxica que la usaban en flechas","Puede vivir 100 años","Canta canciones de noche"], correct:1, fact:"¡La ranita venenosa roja y azul de Costa Rica es tan tóxica que los indígenas la usaban para envenenar flechas! Se llama 'rana dardo' o 'rana flecha'. Es pequeñita pero muy peligrosa." },
-  { q:"¿A cuánta altura está San José, la capital de Costa Rica?", opts:["100 metros","500 metros","1.170 metros","2.000 metros"], correct:2, fact:"¡San José está a 1.170 metros de altura sobre el mar! Por eso hace fresquito aunque sea Centroamérica. Es rodeada por montañas y volcanes." },
-  { q:"¿Qué porcentaje de la biodiversidad mundial tiene Costa Rica?", opts:["0,5%","1%","5%","20%"], correct:2, fact:"¡Costa Rica tiene el 5% de la biodiversidad de todo el planeta! Siendo solo el 0,03% de la superficie de la Tierra. Es el país con más biodiversidad por km² del mundo." },
-  { q:"¿Cuántos tipos de monos viven en Costa Rica?", opts:["1 tipo","2 tipos","4 tipos","10 tipos"], correct:2, fact:"¡4 especies de monos! Cariblancos, aulladores, araña y ardilla. En el Caribe van a ver monos cariblancos y aulladores. Todos salvajes y libres en la naturaleza." },
-  { q:"¿Cuántos millones de años llevan las tortugas marinas en la Tierra?", opts:["10 millones","50 millones","110 millones","200 millones"], correct:2, fact:"¡Las tortugas marinas llevan 110 millones de años en la Tierra! ¡Vieron los dinosaurios! En Costa Rica vienen a anidar en las playas del Caribe." },
-  { q:"¿Cuántos océanos bordean Costa Rica?", opts:["Uno (el Pacífico)","Dos (Pacífico y Caribe)","Ninguno, es tierra adentro","Tres océanos"], correct:1, fact:"¡Costa Rica tiene costa en dos océanos! El Pacífico al oeste y el Mar Caribe al este. ¡Ustedes van a ver los dos en el mismo viaje! Primero el Caribe y después el Pacífico." },
-  { q:"¿Qué significa 'Pura Vida' en Costa Rica?", opts:["Agua pura","Todo bien, saludo y despedida","Solo significa vida pura","Es el nombre de un refresco"], correct:1, fact:"¡'Pura Vida' es la expresión más usada de Costa Rica! La usan para saludar, despedirse, agradecer y decir que todo va bien. Es la filosofía de vida de los costarricenses." },
-  { q:"¿A qué temperatura llega el agua de las termales de La Fortuna?", opts:["20 grados","30 grados","40 grados","60 grados"], correct:2, fact:"¡El agua de las termales Baldi llega a 40 grados! Viene directamente del interior del Volcán Arenal calentada por la actividad geotérmica. ¡Como una bañadera gigante natural!" },
-  { q:"¿Cuánto dura la caminata para llegar a la Catarata La Fortuna?", opts:["5 minutos","30 minutos","2 horas","Todo el día"], correct:1, fact:"¡Solo 30 minutos de caminata! La Catarata La Fortuna tiene 70 metros de altura y al pie hay una piscina natural donde se puede nadar. Es una de las cascadas más impresionantes de Costa Rica." },
-  { q:"¿Cuándo fue creada la primera reserva natural de Costa Rica, Cabo Blanco?", opts:["1900","1930","1963","1990"], correct:2, fact:"¡La Reserva Natural Cabo Blanco fue creada en 1963! Es la más antigua de Costa Rica y está en la punta de la Península de Nicoya, donde van a ir en el Pacífico. Tiene playas vírgenes y monos." },
-  { q:"¿Qué tan rápido nada un perezoso en el agua?", opts:["No pueden nadar","Son lentos igual que en tierra","Son sorprendentemente rápidos nadando","Flotan pero no nadan"], correct:2, fact:"¡Los perezosos son sorprendentemente buenos nadadores! A pesar de ser los animales más lentos en tierra, en el agua son ágiles y pueden nadar distancias largas. ¡Nadie lo espera!" },
-  { q:"¿Cuántas patas tiene un cangrejo?", opts:["4 patas","6 patas","8 patas","10 patas"], correct:3, fact:"¡Los cangrejos tienen 10 patas! Las primeras dos son las pinzas (también llamadas quelíceras) y las otras 8 son para caminar. En las playas del Caribe van a encontrar muchos." },
-  { q:"¿Por qué el ferry de Puntarenas a Paquera es especial en nuestro viaje?", opts:["Es el ferry más rápido del mundo","Cruzamos el Golfo de Nicoya con el auto adentro","Es gratuito","Tiene toboganes acuáticos"], correct:1, fact:"¡Cruzamos el Golfo de Nicoya con el auto adentro del ferry! Tarda una hora navegando. Desde la cubierta se ven montañas, pelícanos y a veces delfines. Es una de las partes más emocionantes del viaje." },
+// ── BACK TO TOP ──
+window.addEventListener('scroll',()=>{document.getElementById('totop').classList.toggle('show',window.scrollY>500);});
+
+// ── MAPA (Leaflet) ──
+(function initMap(){
+  const map=L.map('leafmap',{scrollWheelZoom:false}).setView([9.9,-84.1],7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18}).addTo(map);
+  map.on('focus',()=>map.scrollWheelZoom.enable());
+  map.on('blur',()=>map.scrollWheelZoom.disable());
+  const STOPS=[
+    {n:'✈️ San José',d:'Llegada y última noche',ll:[9.9281,-84.0907],c:'#1a3a2a'},
+    {n:'🌊 Caribe Sur',d:'Puerto Viejo · Shawandha Lodge',ll:[9.6557,-82.7529],c:'#06d6a0'},
+    {n:'🌋 La Fortuna',d:'Volcán Arenal · Villa Sapiens',ll:[10.4669,-84.6438],c:'#f77f00'},
+    {n:'⛴️ Puntarenas',d:'Salida del ferry',ll:[9.9763,-84.8384],c:'#1a6b8a'},
+    {n:'🌅 Montezuma',d:'Pacífico · Península de Nicoya',ll:[9.6553,-85.0679],c:'#f7971e'},
+  ];
+  function pin(color){return L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,26],html:`<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:${color};border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>`});}
+  STOPS.forEach(s=>{L.marker(s.ll,{icon:pin(s.c)}).addTo(map).bindPopup(`<b>${s.n}</b><br>${s.d}`);});
+  const legs=[
+    {color:'#ff6b9d',pts:[[9.9281,-84.0907],[9.99,-83.9],[10.0,-83.5],[9.85,-83.0],[9.66,-82.75]]},
+    {color:'#ff9a5c',pts:[[9.66,-82.75],[9.9,-83.2],[10.15,-83.8],[10.42,-84.3],[10.4669,-84.6438]]},
+    {color:'#ffd166',pts:[[10.4669,-84.6438],[10.2,-84.7],[10.0,-84.8],[9.9763,-84.8384]]},
+    {color:'#06d6a0',pts:[[9.65,-85.07],[9.7,-84.95],[9.8,-84.85],[9.9281,-84.0907]]},
+  ];
+  legs.forEach(l=>{L.polyline(l.pts,{color:l.color,weight:5,opacity:.85,lineCap:'round'}).addTo(map);});
+  L.polyline([[9.9763,-84.8384],[9.82,-84.93],[9.6553,-85.0679]],{color:'#64d4f4',weight:4,opacity:.9,dashArray:'8,8'}).addTo(map);
+  map.fitBounds(STOPS.map(s=>s.ll),{padding:[30,30]});
+  setTimeout(()=>map.invalidateSize(),300);
+})();
+// ── TRIVIA ──
+const allQuestions=[
+  {q:"¿Cuántas horas al día duermen los perezosos?",opts:["6 horas","12 horas","20 horas","24 horas"],correct:2,fact:"¡Los perezosos duermen hasta 20 horas por día! Bajan al suelo solo 1 vez por semana. Son los animales más lentos del mundo."},
+  {q:"¿De qué color es el Río Celeste y por qué?",opts:["Verde por las algas","Azul eléctrico por reacción volcánica","Rojo por el barro","Por el reflejo del cielo"],correct:1,fact:"¡Es azul eléctrico por una reacción química entre minerales volcánicos! No existe otro río de ese color en el mundo."},
+  {q:"¿Cuántos volcanes tiene Costa Rica?",opts:["5","20","61","100"],correct:2,fact:"¡61 volcanes! El más famoso es el Arenal, de 1.670 metros. Lo van a ver desde la villa."},
+  {q:"¿Cuántas especies de mariposas hay en Costa Rica?",opts:["50","300","1.200","20"],correct:2,fact:"¡Más de 1.200 especies! Más que en toda Europa junta. Van a ver muchas en la selva del Caribe."},
+  {q:"¿Desde cuándo Costa Rica no tiene ejército?",opts:["Desde 1900","Desde 1948","Desde 1980","Siempre lo tuvo"],correct:1,fact:"¡Abolió su ejército en 1948! Usan ese dinero para educación y salud. Por eso es tan tranquilo."},
+  {q:"¿Cuánta de su electricidad produce con energía renovable?",opts:["30%","60%","85%","Casi el 100%"],correct:3,fact:"¡Casi el 100%! Usan ríos, viento y volcanes. Es uno de los países más verdes del planeta."},
+  {q:"¿Cuántas especies de aves hay en Costa Rica?",opts:["200","500","900","2000"],correct:2,fact:"¡Más de 900 especies! Más que en toda América del Norte junta. Tengan los ojos bien abiertos."},
+  {q:"¿Por qué es famosa la rana venenosa roja y azul?",opts:["Es la más grande","Es tan tóxica que la usaban en flechas","Vive 100 años","Canta de noche"],correct:1,fact:"¡Tan tóxica que los indígenas envenenaban flechas con ella! Se llama 'rana dardo'. Pequeñita pero peligrosa."},
+  {q:"¿A cuánta altura está San José?",opts:["100 m","500 m","1.170 m","2.000 m"],correct:2,fact:"¡A 1.170 metros! Por eso hace fresquito aunque sea Centroamérica. Está rodeada de montañas."},
+  {q:"¿Cuánta biodiversidad mundial tiene Costa Rica?",opts:["0,5%","1%","5%","20%"],correct:2,fact:"¡El 5% de todo el planeta! Siendo solo el 0,03% de la superficie de la Tierra. Récord por km²."},
+  {q:"¿Cuántos tipos de monos viven en Costa Rica?",opts:["1","2","4","10"],correct:2,fact:"¡4 especies! Cariblancos, aulladores, araña y ardilla. En el Caribe verán cariblancos y aulladores."},
+  {q:"¿Cuántos millones de años llevan las tortugas marinas?",opts:["10","50","110","200"],correct:2,fact:"¡110 millones de años! Vieron los dinosaurios. En CR anidan en las playas del Caribe."},
+  {q:"¿Cuántos océanos bordean Costa Rica?",opts:["Uno","Dos: Pacífico y Caribe","Ninguno","Tres"],correct:1,fact:"¡Dos! Pacífico al oeste, Caribe al este. ¡Ustedes verán los dos en el mismo viaje!"},
+  {q:"¿Qué significa 'Pura Vida'?",opts:["Agua pura","Todo bien, hola y adiós","Vida pura","Un refresco"],correct:1,fact:"¡La expresión más usada de CR! Saludar, despedirse, agradecer y decir que todo va bien. Es su filosofía."},
+  {q:"¿A qué temperatura llega el agua de las termales?",opts:["20°","30°","40°","60°"],correct:2,fact:"¡A 40 grados! Viene del interior del Volcán Arenal. Como una bañadera gigante natural."},
+  {q:"¿Cuánto dura la caminata a la Catarata La Fortuna?",opts:["5 min","30 min","2 horas","Todo el día"],correct:1,fact:"¡Solo 30 minutos! La catarata tiene 70 metros y abajo hay una piscina natural para nadar."},
+  {q:"¿Cuándo se creó Cabo Blanco, la primera reserva?",opts:["1900","1930","1963","1990"],correct:2,fact:"¡En 1963! La más antigua de CR, en la punta de Nicoya. Playas vírgenes y monos."},
+  {q:"¿Qué tan rápido nada un perezoso?",opts:["No nada","Lento igual que en tierra","Sorprendentemente rápido","Flota pero no nada"],correct:2,fact:"¡Muy buenos nadadores! Aunque son lentísimos en tierra, en el agua son ágiles. ¡Nadie lo espera!"},
+  {q:"¿Cuántas patas tiene un cangrejo?",opts:["4","6","8","10"],correct:3,fact:"¡10 patas! Dos son pinzas y ocho para caminar. En el Caribe van a encontrar muchos."},
+  {q:"¿Por qué el ferry es especial en nuestro viaje?",opts:["Es el más rápido","Cruzamos el golfo con el auto adentro","Es gratis","Tiene toboganes"],correct:1,fact:"¡Cruzamos el Golfo de Nicoya con el auto en el ferry! Una hora navegando, con montañas y delfines."},
+  {q:"¿Cómo se le dice a un costarricense?",opts:["Costarriqueño","Tico","Pura","Caribeño"],correct:1,fact:"¡'Tico'! Por su costumbre de decir '-tico': en vez de 'momentito', 'momentico'. Por eso les pusieron así."},
+  {q:"¿Cuál es el ave nacional de Costa Rica?",opts:["El tucán","El quetzal","El yigüirro","La guacamaya"],correct:2,fact:"¡El yigüirro, un pájaro marrón sencillo! Lo eligieron porque su canto anuncia las lluvias."},
+  {q:"¿Qué animal ruge tan fuerte que se oye a 3 km?",opts:["El jaguar","El mono aullador","El cocodrilo","El tapir"],correct:1,fact:"¡El mono aullador! Uno de los sonidos más fuertes del reino animal. Lo oirán de mañana. ¡Suena como un dinosaurio!"},
+  {q:"¿Qué fruta rara y olorosa crece en Costa Rica?",opts:["La manzana","La guanábana","La pera","La uva"],correct:1,fact:"¡La guanábana! Verde y espinosa por fuera, blanca y cremosa por dentro. Hacen jugos (frescos) riquísimos."},
+  {q:"¿Qué hacen los colibríes que casi nadie puede?",opts:["Nadar","Volar hacia atrás","Cavar túneles","Cambiar de color"],correct:1,fact:"¡Vuelan hacia atrás! Y baten las alas 80 veces por segundo. Los verán en el jardín de la villa."},
+  {q:"¿Cuál es la moneda de Costa Rica?",opts:["El peso","El dólar","El colón","El quetzal"],correct:2,fact:"¡El colón! Por Cristóbal Colón. Los billetes tienen perezosos, tiburones y monos. ¡De los más coloridos!"},
+  {q:"¿Qué insecto brilla en la oscuridad en la selva?",opts:["La luciérnaga","La abeja","La hormiga","El grillo"],correct:0,fact:"¡Las luciérnagas! De noche se ven cientos de lucecitas entre los árboles. Brillan para encontrar pareja."},
+  {q:"¿Por dónde respira una rana?",opts:["Solo la nariz","La boca","Por la piel también","No respira"],correct:2,fact:"¡También por la piel! Por eso están húmedas. En CR hay ranas rojas, verdes, azules y hasta de vidrio (transparentes)."},
+  {q:"¿Qué hacen las hormigas cortadoras de hojas?",opts:["Puentes con el cuerpo","Cultivan un hongo para comer","Vuelan en bandadas","Hacen miel"],correct:1,fact:"¡Cultivan un hongo con las hojas que cortan y de eso comen! Son agricultoras. Verán filas de hojitas caminando solas."},
+  {q:"¿Cuántas estaciones tiene Costa Rica?",opts:["Cuatro","Dos: seca y lluviosa","Una","Tres"],correct:1,fact:"¡Solo dos! Seca (dic-abr) y lluviosa (may-nov). En junio-julio puede llover de tarde, cálido y corto. Por eso todo es verde."},
+  {q:"¿Qué tienen las playas del Caribe sur?",opts:["Arena blanca","Arena oscura volcánica","Brillan de noche","Arena rosada"],correct:1,fact:"¡Arena oscura por el origen volcánico! El agua del Caribe es más cálida y calma que la del Pacífico."},
+  {q:"¿Qué gigante del mar visita CR en julio?",opts:["El tiburón blanco","La ballena jorobada","El pulpo gigante","La orca"],correct:1,fact:"¡Las ballenas jorobadas! Vienen al Pacífico (Uvita) de julio a octubre. Uvita tiene una playa con forma de cola de ballena."},
+  {q:"¿De qué está hecho el 'gallo pinto'?",opts:["Pollo y papas","Arroz y frijoles negros","Maíz y queso","Pescado y limón"],correct:1,fact:"¡Arroz con frijoles negros! El desayuno nacional, con huevo y natilla. 'Pinto' por las manchas blanco y negro."},
+  {q:"¿Cuál es el animal más grande de las selvas de CR?",opts:["El jaguar","El tapir","El oso hormiguero","El venado"],correct:1,fact:"¡El tapir (danta)! Hasta 300 kilos, mezcla de cerdo, caballo y elefantito. En peligro y muy raro de ver. ¡Sería un golazo!"},
+  {q:"¿Qué récord tiene el río Tárcoles?",opts:["El más largo","Mayor densidad de cocodrilos","El más limpio","Cascadas gigantes"],correct:1,fact:"¡Una de las mayores densidades de cocodrilos del mundo! Desde el puente se ven enormes, de más de 4 metros."},
+  {q:"¿Cómo se dice 'genial' en tico?",opts:["¡Qué fome!","¡Tuanis!","¡Bárbaro!","¡Chévere!"],correct:1,fact:"¡'Tuanis'! Otra muy usada es '¡pura vida!'. Si algo te encanta: '¡Qué tuanis, mae!'"},
+  {q:"¿Qué parque tiene playas Y monos a pocos metros?",opts:["Manuel Antonio","Yellowstone","Tayrona","Iguazú"],correct:0,fact:"¡Manuel Antonio! Senderos en la selva que terminan en playas de postal, con monos por todos lados. ¡Cuidado que roban comida!"},
+  {q:"¿Qué es un 'casado'?",opts:["Una persona casada","Un plato típico","Un baile","Una palmera"],correct:1,fact:"¡El plato típico! Arroz, frijoles, ensalada, plátano y proteína. Se llama así por lo que comían los casados a diario."},
+  {q:"¿Qué hace el basilisco que parece magia?",opts:["Volar","Correr sobre el agua","Hacerse invisible","Brillar"],correct:1,fact:"¡Corre sobre el agua! Le dicen 'lagartija de Jesucristo'. Cuando se asusta cruza ríos enteros sin hundirse."},
 ];
-
-let currentQ = 0;
-let score = 0;
-let answered = false;
-let shuffled = [];
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+let currentQ=0,score=0,answered=false,shuffled=[];
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startTrivia(){currentQ=0;score=0;shuffled=shuffle(allQuestions).slice(0,15);document.getElementById('q-total').textContent=shuffled.length;document.getElementById('q-score').textContent=0;document.getElementById('trivia-result').classList.remove('show');showQuestion();}
+function showQuestion(){
+  document.getElementById('q-current').textContent=currentQ+1;
+  const q=shuffled[currentQ],container=document.getElementById('trivia-questions');
+  container.innerHTML='';
+  const div=document.createElement('div');div.className='tq';
+  div.innerHTML=`<div class="tq-num">Pregunta ${currentQ+1} de ${shuffled.length}</div><div class="tq-text">${q.q}</div><div class="tq-opts">${q.opts.map((o,i)=>`<button class="tq-opt" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div><div class="tq-fact" id="fact-box">🌿 <strong>Dato:</strong> ${q.fact}</div>`;
+  container.appendChild(div);answered=false;
 }
-
-function startTrivia() {
-  currentQ = 0;
-  score = 0;
-  shuffled = shuffle(allQuestions).slice(0, 15);
-  document.getElementById('q-total').textContent = shuffled.length;
-  document.getElementById('q-score').textContent = 0;
-  document.getElementById('trivia-result').classList.remove('show');
-  showQuestion();
-}
-
-function showQuestion() {
-  document.getElementById('q-current').textContent = currentQ + 1;
-  const q = shuffled[currentQ];
-  const container = document.getElementById('trivia-questions');
-  container.innerHTML = '';
-
-  const div = document.createElement('div');
-  div.className = 'tq';
-  div.innerHTML = `
-    <div class="tq-num">Pregunta ${currentQ + 1} de ${shuffled.length}</div>
-    <div class="tq-text">${q.q}</div>
-    <div class="tq-opts">
-      ${q.opts.map((o, i) => `<button class="tq-opt" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
-    </div>
-    <div class="tq-fact" id="fact-box">🌿 <strong>Dato increíble:</strong> ${q.fact}</div>
-  `;
-  container.appendChild(div);
-  answered = false;
-}
-
-function answer(idx) {
-  if (answered) return;
-  answered = true;
-  const q = shuffled[currentQ];
-  const opts = document.querySelectorAll('.tq-opt');
-
-  opts.forEach((btn, i) => {
-    btn.disabled = true;
-    if (i === q.correct) btn.classList.add('reveal');
-    if (i === idx && idx !== q.correct) btn.classList.add('wrong');
-    if (i === idx && idx === q.correct) btn.classList.add('correct');
-  });
-
-  if (idx === q.correct) {
-    score++;
-    document.getElementById('q-score').textContent = score;
-  }
-
+function answer(idx){
+  if(answered)return;answered=true;
+  const q=shuffled[currentQ],opts=document.querySelectorAll('.tq-opt');
+  opts.forEach((btn,i)=>{btn.disabled=true;if(i===q.correct)btn.classList.add('reveal');if(i===idx&&idx!==q.correct)btn.classList.add('wrong');if(i===idx&&idx===q.correct)btn.classList.add('correct');});
+  if(idx===q.correct){score++;document.getElementById('q-score').textContent=score;}
   document.getElementById('fact-box').classList.add('show');
-
-  setTimeout(() => {
-    currentQ++;
-    if (currentQ < shuffled.length) {
-      showQuestion();
-    } else {
-      showResult();
-    }
-  }, 3000);
+  setTimeout(()=>{currentQ++;if(currentQ<shuffled.length)showQuestion();else showResult();},2800);
 }
-
-function showResult() {
-  document.getElementById('trivia-questions').innerHTML = '';
-  const pct = Math.round((score / shuffled.length) * 100);
-  let emoji, title, sub;
-  if (pct === 100) { emoji='🏆'; title='¡PERFECTAS! ¡Son expertas en Costa Rica!'; sub='¡Increíble! Contestaron todo bien. ¡Van a impresionar a todos en el viaje!'; }
-  else if (pct >= 75) { emoji='🌟'; title='¡Muy bien! ¡Casi expertas!'; sub=`${score} de ${shuffled.length} correctas. ¡Ya saben un montón de Costa Rica!`; }
-  else if (pct >= 50) { emoji='🦥'; title='¡Bien! ¡Aprendiendo!'; sub=`${score} de ${shuffled.length} correctas. Cuando lleguen al viaje van a saber todo esto de verdad.`; }
-  else { emoji='🐢'; title='¡A practicar! 🐢'; sub=`${score} de ${shuffled.length} correctas. ¡No se preocupen — al volver del viaje van a saberlo todo!`; }
-  document.getElementById('result-emoji').textContent = emoji;
-  document.getElementById('result-title').textContent = title;
-  document.getElementById('result-sub').textContent = sub;
+function showResult(){
+  document.getElementById('trivia-questions').innerHTML='';
+  const pct=Math.round((score/shuffled.length)*100);let emoji,title,sub;
+  if(pct===100){emoji='🏆';title='¡PERFECTAS! ¡Expertas en Costa Rica!';sub='¡Increíble! Contestaron todo bien.';}
+  else if(pct>=75){emoji='🌟';title='¡Muy bien! ¡Casi expertas!';sub=`${score} de ${shuffled.length} correctas. ¡Saben un montón!`;}
+  else if(pct>=50){emoji='🦥';title='¡Bien! ¡Aprendiendo!';sub=`${score} de ${shuffled.length} correctas. En el viaje lo van a saber de verdad.`;}
+  else{emoji='🐢';title='¡A practicar! 🐢';sub=`${score} de ${shuffled.length} correctas. ¡Jueguen otra vez!`;}
+  document.getElementById('result-emoji').textContent=emoji;document.getElementById('result-title').textContent=title;document.getElementById('result-sub').textContent=sub;
   document.getElementById('trivia-result').classList.add('show');
 }
-
 startTrivia();
 
-// ══════════════════════════════════════════════
-// CLIMA
-// ══════════════════════════════════════════════
-const CLIMA_DESTINOS = [
-  { nombre:'🌊 Caribe Sur', ciudad:'Puerto Viejo de Talamanca', lat:9.6557, lon:-82.7529, emoji:'🐢' },
-  { nombre:'🌋 La Fortuna', ciudad:'La Fortuna, Alajuela', lat:10.4669, lon:-84.6438, emoji:'🌋' },
-  { nombre:'🌅 Montezuma', ciudad:'Montezuma, Puntarenas', lat:9.6553, lon:-85.0679, emoji:'🏝️' },
-  { nombre:'🏙️ San José', ciudad:'San José', lat:9.9281, lon:-84.0907, emoji:'✈️' },
+// ── CLIMA ──
+const CLIMA_DESTINOS=[
+  {ciudad:'Puerto Viejo de Talamanca',lat:9.6557,lon:-82.7529},
+  {ciudad:'La Fortuna, Alajuela',lat:10.4669,lon:-84.6438},
+  {ciudad:'Montezuma, Puntarenas',lat:9.6553,lon:-85.0679},
+  {ciudad:'San José',lat:9.9281,lon:-84.0907},
 ];
-
-async function fetchClima(destino) {
-  const result = document.getElementById('clima-result');
-  const loading = document.getElementById('clima-loading');
-  const errDiv = document.getElementById('clima-error');
-  result.classList.remove('show');
-  errDiv.classList.remove('show');
-  loading.classList.add('show');
-  try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${destino.lat}&longitude=${destino.lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=America%2FCosta_Rica`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const c = data.current;
-    const wc = c.weather_code;
-    const icon = weatherIcon(wc);
-    const desc = weatherDesc(wc);
-    document.getElementById('clima-icon').textContent = icon;
-    document.getElementById('clima-city').textContent = destino.ciudad;
-    document.getElementById('clima-temp').textContent = Math.round(c.temperature_2m) + '°C';
-    document.getElementById('clima-desc').textContent = desc;
-    document.getElementById('clima-extra').textContent = `💧 Humedad: ${c.relative_humidity_2m}% · 💨 Viento: ${Math.round(c.wind_speed_10m)} km/h`;
-    loading.classList.remove('show');
-    result.classList.add('show');
-  } catch(e) {
-    loading.classList.remove('show');
-    errDiv.classList.add('show');
-  }
+async function fetchClima(d){
+  const result=document.getElementById('clima-result'),loading=document.getElementById('clima-loading'),errDiv=document.getElementById('clima-error');
+  result.classList.remove('show');errDiv.classList.remove('show');loading.classList.add('show');
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${d.lat}&longitude=${d.lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=America%2FCosta_Rica`;
+    const res=await fetch(url),data=await res.json(),c=data.current,wc=c.weather_code;
+    document.getElementById('clima-icon').textContent=weatherIcon(wc);
+    document.getElementById('clima-city').textContent=d.ciudad;
+    document.getElementById('clima-temp').textContent=Math.round(c.temperature_2m)+'°C';
+    document.getElementById('clima-desc').textContent=weatherDesc(wc);
+    document.getElementById('clima-extra').textContent=`💧 Humedad: ${c.relative_humidity_2m}% · 💨 Viento: ${Math.round(c.wind_speed_10m)} km/h`;
+    loading.classList.remove('show');result.classList.add('show');
+  }catch(e){loading.classList.remove('show');errDiv.classList.add('show');}
 }
-
-function weatherIcon(code) {
-  if (code === 0) return '☀️';
-  if (code <= 2) return '⛅';
-  if (code <= 3) return '☁️';
-  if (code <= 49) return '🌫️';
-  if (code <= 57) return '🌧️';
-  if (code <= 67) return '🌧️';
-  if (code <= 77) return '❄️';
-  if (code <= 82) return '🌦️';
-  if (code <= 86) return '🌨️';
-  if (code >= 95) return '⛈️';
-  return '🌤️';
-}
-
-function weatherDesc(code) {
-  if (code === 0) return 'Cielo despejado ☀️';
-  if (code <= 2) return 'Parcialmente nublado';
-  if (code <= 3) return 'Nublado';
-  if (code <= 49) return 'Neblina';
-  if (code <= 57) return 'Llovizna';
-  if (code <= 67) return 'Lluvia 🌧️';
-  if (code <= 77) return 'Nieve ❄️';
-  if (code <= 82) return 'Chubascos';
-  if (code >= 95) return '¡Tormenta! ⛈️';
-  return 'Variable';
-}
-
-// ══════════════════════════════════════════════
-// MOCHILA
-// ══════════════════════════════════════════════
-const MOCHILA_ITEMS = {
-  '👚 Ropa': [
-    {e:'👕',n:'Remeras livianas'},{e:'🩳',n:'Shorts'},{e:'🩱',n:'Malla de baño'},
-    {e:'🧥',n:'Buzo / campera'},{e:'🧦',n:'Medias varias'},{e:'🩴',n:'Ojotas'},
-    {e:'👟',n:'Zapatillas cerradas'},{e:'🧢',n:'Gorra o sombrero'},{e:'🕶️',n:'Anteojos de sol'},
-  ],
-  '🏖️ Playa y aventura': [
-    {e:'🤿',n:'Snorkel y antifaz'},{e:'🌊',n:'Tabla de flotar'},{e:'🎒',n:'Mochila chica'},
-    {e:'💊',n:'Pastillas para el sol'},{e:'🔦',n:'Linterna'},
-  ],
-  '🧴 Salud y cuidado': [
-    {e:'🧴',n:'Repelente de mosquitos'},{e:'☀️',n:'Protector solar'},{e:'🪥',n:'Cepillo y pasta'},
-    {e:'🧼',n:'Jabón y shampoo'},{e:'💊',n:'Botiquín básico'},{e:'🩹',n:'Curitas'},
-    {e:'🧻',n:'Papel higiénico extra'},{e:'😷',n:'Mascarillas'},
-  ],
-  '📱 Tech y documentos': [
-    {e:'📱',n:'Celular cargado'},{e:'🔌',n:'Cargador y cables'},{e:'🔋',n:'Batería portátil'},
-    {e:'📷',n:'Cámara / GoPro'},{e:'🛂',n:'Pasaporte'},{e:'💳',n:'Tarjeta y efectivo'},
-    {e:'✈️',n:'Tickets y reservas'},
-  ],
-  '🎒 Extras para el viaje': [
-    {e:'💧',n:'Botella de agua'},{e:'🍪',n:'Snacks para el auto'},{e:'📚',n:'Libro o juego'},
-    {e:'🎧',n:'Auriculares'},{e:'🌂',n:'Paraguas chico'},{e:'🧺',n:'Bolsa de playa'},
-  ],
-};
-
-function initMochila() {
-  const saved = JSON.parse(localStorage.getItem('mochila_cr') || '{}');
-  let totalItems = 0, checkedItems = 0;
-  const container = document.getElementById('mochila-cats');
-  container.innerHTML = '';
-  for (const [cat, items] of Object.entries(MOCHILA_ITEMS)) {
-    totalItems += items.length;
-    const catDiv = document.createElement('div');
-    catDiv.className = 'mochila-cat';
-    catDiv.innerHTML = `<h4>${cat}</h4><div class="mochila-items" id="cat-${cat.replace(/[^a-z]/gi,'_')}"></div>`;
-    container.appendChild(catDiv);
-    const grid = catDiv.querySelector('.mochila-items');
-    items.forEach(item => {
-      const key = cat + '|' + item.n;
-      const isChecked = !!saved[key];
-      if (isChecked) checkedItems++;
-      const div = document.createElement('div');
-      div.className = 'mochila-item' + (isChecked ? ' checked' : '');
-      div.innerHTML = `<div class="mi-box">${isChecked ? '✓' : ''}</div><span class="mi-emoji">${item.e}</span><span>${item.n}</span>`;
-      div.onclick = () => toggleMochila(div, key);
-      grid.appendChild(div);
-    });
-  }
-  updateMochilaBar(checkedItems, totalItems);
-}
-
-function toggleMochila(div, key) {
-  const saved = JSON.parse(localStorage.getItem('mochila_cr') || '{}');
-  const wasChecked = div.classList.contains('checked');
-  if (wasChecked) { div.classList.remove('checked'); div.querySelector('.mi-box').textContent = ''; delete saved[key]; }
-  else { div.classList.add('checked'); div.querySelector('.mi-box').textContent = '✓'; saved[key] = true; }
-  localStorage.setItem('mochila_cr', JSON.stringify(saved));
-  const all = document.querySelectorAll('.mochila-item');
-  const checked = document.querySelectorAll('.mochila-item.checked');
-  updateMochilaBar(checked.length, all.length);
-}
-
-function updateMochilaBar(c, t) {
-  const pct = Math.round((c / t) * 100);
-  document.getElementById('mochila-bar').style.width = pct + '%';
-  document.getElementById('mochila-pct').textContent = `${c} de ${t} cosas listas (${pct}%)`;
-  const conf = document.getElementById('mochila-confetti');
-  if (pct === 100) conf.classList.add('show');
-  else conf.classList.remove('show');
-}
-
-// ══════════════════════════════════════════════
-// ANIMALES
-// ══════════════════════════════════════════════
-const ANIMALES = [
+function weatherIcon(c){if(c===0)return'☀️';if(c<=2)return'⛅';if(c<=3)return'☁️';if(c<=49)return'🌫️';if(c<=57)return'🌧️';if(c<=67)return'🌧️';if(c<=77)return'❄️';if(c<=82)return'🌦️';if(c<=86)return'🌨️';if(c>=95)return'⛈️';return'🌤️';}
+function weatherDesc(c){if(c===0)return'Cielo despejado ☀️';if(c<=2)return'Parcialmente nublado';if(c<=3)return'Nublado';if(c<=49)return'Neblina';if(c<=57)return'Llovizna';if(c<=67)return'Lluvia 🌧️';if(c<=77)return'Nieve ❄️';if(c<=82)return'Chubascos';if(c>=95)return'¡Tormenta! ⛈️';return'Variable';}
+// ── ANIMALES (persistencia real) ──
+const ANIMALES=[
   {e:'🦥',n:'Perezoso',en:'Sloth',f:'¡Duerme hasta 20hs por día y baja al suelo solo 1 vez por semana!'},
-  {e:'🐒',n:'Mono Cariblanco',en:'White-faced Capuchin',f:'Es el mono más listo de Costa Rica. ¡Usa herramientas como piedras para abrir cocos!'},
-  {e:'🦜',n:'Guacamaya Roja',en:'Scarlet Macaw',f:'Vuela en pareja toda su vida. Si perdés a tu pareja, ¡nunca buscás otra!'},
-  {e:'🦎',n:'Iguana Verde',en:'Green Iguana',f:'Puede caer desde 15 metros de altura y no se lastima nada. ¡Super resistente!'},
-  {e:'🐢',n:'Tortuga Marina',en:'Sea Turtle',f:'Lleva 110 millones de años en la Tierra. ¡Vio los dinosaurios y siguió adelante!'},
-  {e:'🐸',n:'Rana Venenosa',en:'Poison Dart Frog',f:'Es tan colorida para avisar que es tóxica. Los indígenas la usaban para envenenar flechas.'},
-  {e:'🦋',n:'Mariposa Morfo',en:'Blue Morpho',f:'Sus alas azules no tienen pigmento — el color viene de cómo reflejan la luz. ¡Magia óptica!'},
-  {e:'🐊',n:'Cocodrilo',en:'American Crocodile',f:'Puede vivir hasta 70 años. El río Tárcoles tiene la mayor densidad de cocos del mundo.'},
-  {e:'🦩',n:'Garza Grande',en:'Great Egret',f:'Caza quedándose completamente quieta durante minutos. ¡Tiene más paciencia que vos!'},
-  {e:'🐬',n:'Delfín',en:'Common Dolphin',f:'En Manzanillo nadan en grupos de hasta 300 delfines. ¡Una locura verlos desde la orilla!'},
-  {e:'🦜',n:'Tucán',en:'Keel-billed Toucan',f:'Su pico enorme pesa poquísimo porque es hueco. Lo usa para regular su temperatura corporal.'},
-  {e:'🐿️',n:'Coatí',en:'White-nosed Coati',f:'Vive en grupos de hasta 30 hembras. Los machos viven solos — ¡qué vida!'},
-  {e:'🦅',n:'Águila Harpía',en:'Harpy Eagle',f:'Es el águila más grande del mundo. Puede atrapar monos al vuelo con sus garras gigantes.'},
-  {e:'🐍',n:'Boa Constrictora',en:'Boa Constrictor',f:'No es venenosa — mata apretando. Puede comer animales enteros más grandes que su cabeza.'},
-  {e:'🦌',n:'Venado Cola Blanca',en:'White-tailed Deer',f:'Cuando corre levanta la cola blanca para avisar a los demás del peligro. ¡Sistema de alarma natural!'},
-  {e:'🦟',n:'Mariposa Búho',en:'Owl Butterfly',f:'Tiene manchas que parecen ojos de búho para asustar a los pájaros que quieren comérsela.'},
-  {e:'🐻',n:'Tapir',en:'Baird\'s Tapir',f:'Es el mamífero terrestre más grande de Costa Rica y está en peligro. ¡Muy raro verlo!'},
-  {e:'🦖',n:'Basilisco',en:'Basilisk Lizard',f:'¡Puede correr sobre el agua! Por eso lo llaman "la lagartija de Jesús". Alcanza 1.5m/s.'},
-  {e:'🐟',n:'Pez Loro',en:'Parrotfish',f:'Come coral con sus dientes de pico y hace arena con él. ¡Las playas del Caribe son su popó!'},
-  {e:'🦦',n:'Nutria Neotropical',en:'Neotropical Otter',f:'Es una de las pocas criaturas que juega por diversión. Las ves deslizándose en la orilla de ríos.'},
-  {e:'🐦',n:'Quetzal',en:'Resplendent Quetzal',f:'Tiene una cola de 60cm. Los mayas lo adoraban como dios. Es casi imposible verlo — ¡buena suerte!'},
-  {e:'🦀',n:'Cangrejo Azul',en:'Land Crab',f:'En el Caribe miles de cangrejos cruzan las rutas al mismo tiempo para ir a desovar al mar.'},
-  {e:'🐙',n:'Pulpo',en:'Common Octopus',f:'Puede cambiar de color en menos de 1 segundo. Tiene tres corazones y sangre azul.'},
-  {e:'⭐',n:'Estrella de Mar',en:'Sea Star',f:'Puede regenerar brazos perdidos. Algunas especies pueden regenerar casi todo el cuerpo.'},
+  {e:'🐒',n:'Mono Cariblanco',en:'Capuchin',f:'El mono más listo de CR. ¡Usa piedras para abrir cocos!'},
+  {e:'🦜',n:'Guacamaya Roja',en:'Scarlet Macaw',f:'Vuela en pareja toda su vida. Si la pierde, ¡nunca busca otra!'},
+  {e:'🦎',n:'Iguana Verde',en:'Green Iguana',f:'Puede caer desde 15 metros y no se lastima. ¡Super resistente!'},
+  {e:'🐢',n:'Tortuga Marina',en:'Sea Turtle',f:'Lleva 110 millones de años en la Tierra. ¡Vio los dinosaurios!'},
+  {e:'🐸',n:'Rana Venenosa',en:'Dart Frog',f:'Colorida para avisar que es tóxica. Los indígenas envenenaban flechas con ella.'},
+  {e:'🦋',n:'Mariposa Morfo',en:'Blue Morpho',f:'Sus alas azules no tienen pigmento — es magia óptica de la luz.'},
+  {e:'🐊',n:'Cocodrilo',en:'Crocodile',f:'Vive hasta 70 años. El río Tárcoles tiene la mayor densidad del mundo.'},
+  {e:'🦩',n:'Garza',en:'Egret',f:'Caza quedándose quieta varios minutos. ¡Mucha paciencia!'},
+  {e:'🐬',n:'Delfín',en:'Dolphin',f:'En Manzanillo nadan en grupos de hasta 300. ¡Una locura verlos!'},
+  {e:'🦜',n:'Tucán',en:'Toucan',f:'Su pico enorme pesa poquísimo porque es hueco. Regula su temperatura.'},
+  {e:'🐿️',n:'Coatí',en:'Coati',f:'Vive en grupos de hasta 30 hembras. Los machos viven solos.'},
+  {e:'🦅',n:'Águila Harpía',en:'Harpy Eagle',f:'El águila más grande del mundo. ¡Atrapa monos al vuelo!'},
+  {e:'🐍',n:'Boa',en:'Boa',f:'No es venenosa — mata apretando. Come animales más grandes que su cabeza.'},
+  {e:'🦌',n:'Venado',en:'Deer',f:'Levanta la cola blanca para avisar del peligro. ¡Alarma natural!'},
+  {e:'🦟',n:'Mariposa Búho',en:'Owl Butterfly',f:'Tiene manchas como ojos de búho para asustar a los pájaros.'},
+  {e:'🐻',n:'Tapir',en:'Tapir',f:'El mamífero terrestre más grande de CR. En peligro. ¡Muy raro verlo!'},
+  {e:'🦖',n:'Basilisco',en:'Basilisk',f:'¡Corre sobre el agua! Le dicen "la lagartija de Jesús".'},
+  {e:'🐟',n:'Pez Loro',en:'Parrotfish',f:'Come coral y hace arena con él. ¡Las playas son su popó!'},
+  {e:'🦦',n:'Nutria',en:'Otter',f:'Juega por diversión. La ves deslizándose en la orilla de los ríos.'},
+  {e:'🐦',n:'Quetzal',en:'Quetzal',f:'Cola de 60cm. Los mayas lo adoraban. Casi imposible de ver. ¡Suerte!'},
+  {e:'🦀',n:'Cangrejo',en:'Land Crab',f:'En el Caribe miles cruzan las rutas juntos para desovar al mar.'},
+  {e:'🐙',n:'Pulpo',en:'Octopus',f:'Cambia de color en 1 segundo. Tiene tres corazones y sangre azul.'},
+  {e:'⭐',n:'Estrella de Mar',en:'Sea Star',f:'Regenera brazos perdidos. Algunas regeneran casi todo el cuerpo.'},
 ];
-
-let animalPopupCurrent = null;
-
-function initAnimales() {
-  const saved = JSON.parse(localStorage.getItem('animales_cr') || '{}');
-  const grid = document.getElementById('animales-grid');
-  grid.innerHTML = '';
-  let spotted = 0;
-  ANIMALES.forEach((a, i) => {
-    const isSpotted = !!saved[i];
-    if (isSpotted) spotted++;
-    const card = document.createElement('div');
-    card.className = 'animal-card' + (isSpotted ? ' spotted' : '');
-    card.innerHTML = `<span class="animal-emoji">${a.e}</span><div class="animal-name">${a.n}</div><div class="animal-name-es">${a.en}</div>`;
-    card.onclick = () => openAnimalPopup(i);
-    grid.appendChild(card);
+let animalPopupCurrent=null,spottedSet={};
+const STORE_KEY='animales_spotted';
+async function loadSpotted(){try{const r=await window.storage.get(STORE_KEY);spottedSet=r&&r.value?JSON.parse(r.value):{};}catch(e){spottedSet={};}}
+async function saveSpotted(){try{await window.storage.set(STORE_KEY,JSON.stringify(spottedSet));}catch(e){console.error('No se pudo guardar:',e);}}
+async function initAnimales(){await loadSpotted();document.getElementById('animales-loading').style.display='none';renderAnimales();}
+function renderAnimales(){
+  const grid=document.getElementById('animales-grid');grid.innerHTML='';let spotted=0;
+  ANIMALES.forEach((a,i)=>{
+    const isSpotted=!!spottedSet[i];if(isSpotted)spotted++;
+    const card=document.createElement('div');card.className='animal-card'+(isSpotted?' spotted':'');
+    card.innerHTML=`<span class="animal-emoji">${a.e}</span><div class="animal-name">${a.n}</div><div class="animal-name-es">${a.en}</div>`;
+    card.onclick=()=>openAnimalPopup(i);grid.appendChild(card);
   });
   updateAnimalesBar(spotted);
 }
-
-function openAnimalPopup(idx) {
-  const saved = JSON.parse(localStorage.getItem('animales_cr') || '{}');
-  const a = ANIMALES[idx];
-  const isSpotted = !!saved[idx];
-  animalPopupCurrent = idx;
-  document.getElementById('ap-emoji').textContent = a.e;
-  document.getElementById('ap-name').textContent = a.n;
-  document.getElementById('ap-fact').textContent = a.f;
-  const btn = document.getElementById('ap-action-btn');
-  if (isSpotted) { btn.textContent = '✅ ¡Ya lo vi! Desmarcar'; btn.className = 'ap-btn unspot'; }
-  else { btn.textContent = '¡LO VI! Marcar 🎉'; btn.className = 'ap-btn'; }
+function openAnimalPopup(idx){
+  const a=ANIMALES[idx],isSpotted=!!spottedSet[idx];animalPopupCurrent=idx;
+  document.getElementById('ap-emoji').textContent=a.e;document.getElementById('ap-name').textContent=a.n;document.getElementById('ap-fact').textContent=a.f;
+  const btn=document.getElementById('ap-action-btn');
+  if(isSpotted){btn.textContent='✅ ¡Ya lo vi! Desmarcar';btn.className='ap-btn unspot';}
+  else{btn.textContent='¡LO VI! Marcar 🎉';btn.className='ap-btn';}
   document.getElementById('animal-overlay').classList.add('show');
 }
-
-function closeAnimalPopup() { document.getElementById('animal-overlay').classList.remove('show'); }
-
-function toggleAnimalSpotted() {
-  const idx = animalPopupCurrent;
-  const saved = JSON.parse(localStorage.getItem('animales_cr') || '{}');
-  if (saved[idx]) delete saved[idx];
-  else { saved[idx] = true; confettiBlast(); }
-  localStorage.setItem('animales_cr', JSON.stringify(saved));
-  closeAnimalPopup();
-  initAnimales();
+function closeAnimalPopup(){document.getElementById('animal-overlay').classList.remove('show');}
+async function toggleAnimalSpotted(){
+  const idx=animalPopupCurrent;
+  if(spottedSet[idx])delete spottedSet[idx];else{spottedSet[idx]=true;confettiBlast();}
+  closeAnimalPopup();renderAnimales();await saveSpotted();
 }
-
-function updateAnimalesBar(spotted) {
-  const pct = Math.round((spotted / ANIMALES.length) * 100);
-  document.getElementById('animales-bar').style.width = pct + '%';
-  document.getElementById('animales-count').textContent = `${spotted} / ${ANIMALES.length} vistos 🌟`;
+function updateAnimalesBar(s){const pct=Math.round((s/ANIMALES.length)*100);document.getElementById('animales-bar').style.width=pct+'%';document.getElementById('animales-count').textContent=`${s} / ${ANIMALES.length} 🌟`;}
+function confettiBlast(){
+  const emojis=['🎉','⭐','🌟','🦋','🌺','✨'];
+  for(let i=0;i<10;i++){const el=document.createElement('div');el.textContent=emojis[Math.floor(Math.random()*emojis.length)];el.style.cssText=`position:fixed;font-size:24px;pointer-events:none;z-index:9999;left:${20+Math.random()*60}%;top:${20+Math.random()*40}%;animation:confettiFall 1.5s ease-out forwards`;document.body.appendChild(el);setTimeout(()=>el.remove(),1600);}
 }
-
-function confettiBlast() {
-  // simple emoji confetti using DOM
-  const emojis = ['🎉','⭐','🌟','🦋','🌺','✨'];
-  for (let i = 0; i < 10; i++) {
-    const el = document.createElement('div');
-    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-    el.style.cssText = `position:fixed;font-size:24px;pointer-events:none;z-index:9999;left:${20+Math.random()*60}%;top:${20+Math.random()*40}%;animation:confettiFall 1.5s ease-out forwards`;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1600);
-  }
-}
-
-// ══════════════════════════════════════════════
-// TICO WORDS
-// ══════════════════════════════════════════════
-// Toggle reveal on tico cards
-function toggleTico(card) {
-  const rev = card.querySelector('.tico-reveal');
-  const tap = card.querySelector('.tico-tap');
-  rev.classList.toggle('show');
-  tap.textContent = rev.classList.contains('show') ? 'TAP PARA CERRAR' : 'TAP PARA VER';
-}
-
-// Init on load
-initMochila();
+// ── TICO ──
+function toggleTico(card){const rev=card.querySelector('.tico-reveal'),tap=card.querySelector('.tico-tap');rev.classList.toggle('show');tap.textContent=rev.classList.contains('show')?'TAP PARA CERRAR':'TAP PARA VER';}
 initAnimales();
+// ══════════════════════════════════════════════
+// SOPA DE LETRAS (offline) — generador + arrastre táctil
+// ══════════════════════════════════════════════
+const SOPA_BANCOS=[
+  ['VOLCAN','PEREZOSO','TUCAN','PLAYA','SELVA','MONO','RANA','ARENAL'],
+  ['CARIBE','DELFIN','CANGREJO','CORAL','SNORKEL','TORTUGA','PALMERA','OLA'],
+  ['PURAVIDA','CASADO','GALLOPINTO','SODA','MAE','TUANIS','CAFE','FRESCO'],
+  ['IGUANA','COLIBRI','MARIPOSA','COCODRILO','BOA','QUETZAL','GARZA','NUTRIA'],
+  ['CATARATA','TERMALES','CELESTE','MONTANA','PUENTE','FERRY','RIO','LAGUNA'],
+];
+const SOPA_DIRS=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+const SOPA_N=11;
+let sopaGrid=[],sopaWords=[],sopaFound={},sopaSel=[],sopaDragging=false,sopaBankIdx=0;
+
+function placeWord(grid,word){
+  const tries=120;
+  for(let t=0;t<tries;t++){
+    const dir=SOPA_DIRS[Math.floor(Math.random()*SOPA_DIRS.length)];
+    const r0=Math.floor(Math.random()*SOPA_N), c0=Math.floor(Math.random()*SOPA_N);
+    let r=r0,c=c0,ok=true,cells=[];
+    for(let i=0;i<word.length;i++){
+      if(r<0||r>=SOPA_N||c<0||c>=SOPA_N){ok=false;break;}
+      const cur=grid[r][c];
+      if(cur!==''&&cur!==word[i]){ok=false;break;}
+      cells.push([r,c]);r+=dir[0];c+=dir[1];
+    }
+    if(ok){cells.forEach(([rr,cc],i)=>grid[rr][cc]=word[i]);return cells;}
+  }
+  return null;
+}
+function buildSopa(){
+  const bank=SOPA_BANCOS[sopaBankIdx].filter(w=>w.length<=SOPA_N);
+  let grid,placed,attempt=0;
+  do{
+    grid=Array.from({length:SOPA_N},()=>Array(SOPA_N).fill(''));
+    placed=[];let allOk=true;
+    for(const w of bank){const cells=placeWord(grid,w);if(!cells){allOk=false;break;}placed.push({word:w,cells});}
+    attempt++;
+    if(allOk)break;
+  }while(attempt<25);
+  const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(let r=0;r<SOPA_N;r++)for(let c=0;c<SOPA_N;c++)if(grid[r][c]==='')grid[r][c]=L[Math.floor(Math.random()*L.length)];
+  sopaGrid=grid;sopaWords=placed.map(p=>p.word);sopaFound={};
+}
+function renderSopa(){
+  const g=document.getElementById('sopa-grid');
+  g.style.gridTemplateColumns=`repeat(${SOPA_N},1fr)`;g.innerHTML='';
+  for(let r=0;r<SOPA_N;r++)for(let c=0;c<SOPA_N;c++){
+    const cell=document.createElement('div');cell.className='sopa-cell';cell.textContent=sopaGrid[r][c];
+    cell.dataset.r=r;cell.dataset.c=c;g.appendChild(cell);
+  }
+  const wl=document.getElementById('sopa-words');wl.innerHTML='';
+  sopaWords.forEach(w=>{const s=document.createElement('span');s.className='sopa-word';s.id='sw-'+w;s.textContent=w;wl.appendChild(s);});
+  document.getElementById('sopa-win').classList.remove('show');
+}
+function cellAt(r,c){return document.querySelector(`.sopa-cell[data-r="${r}"][data-c="${c}"]`);}
+function clearSel(){sopaSel.forEach(([r,c])=>{const el=cellAt(r,c);if(el&&!el.classList.contains('found'))el.classList.remove('sel');});sopaSel=[];}
+function lineBetween(a,b){
+  const dr=Math.sign(b[0]-a[0]),dc=Math.sign(b[1]-a[1]);
+  const rOk=b[0]===a[0],cOk=b[1]===a[1],diag=Math.abs(b[0]-a[0])===Math.abs(b[1]-a[1]);
+  if(!(rOk||cOk||diag))return null; // solo líneas rectas
+  const len=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))+1;
+  const cells=[];let r=a[0],c=a[1];
+  for(let i=0;i<len;i++){cells.push([r,c]);r+=dr;c+=dc;}
+  return cells;
+}
+function updateSel(cells){
+  clearSel();sopaSel=cells||[];
+  sopaSel.forEach(([r,c])=>{const el=cellAt(r,c);if(el&&!el.classList.contains('found'))el.classList.add('sel');});
+}
+function checkSel(){
+  if(sopaSel.length<2){clearSel();return;}
+  const str=sopaSel.map(([r,c])=>sopaGrid[r][c]).join('');
+  const rev=str.split('').reverse().join('');
+  let match=sopaWords.find(w=>(w===str||w===rev)&&!sopaFound[w]);
+  if(match){
+    sopaFound[match]=true;
+    sopaSel.forEach(([r,c])=>{const el=cellAt(r,c);if(el){el.classList.remove('sel');el.classList.add('found');}});
+    const tag=document.getElementById('sw-'+match);if(tag)tag.classList.add('done');
+    sopaSel=[];
+    if(Object.keys(sopaFound).length===sopaWords.length)document.getElementById('sopa-win').classList.add('show');
+  }else{clearSel();}
+}
+function getCellFromPoint(x,y){const el=document.elementFromPoint(x,y);if(el&&el.classList.contains('sopa-cell'))return[+el.dataset.r,+el.dataset.c];return null;}
+function sopaStart(x,y){const p=getCellFromPoint(x,y);if(!p)return;sopaDragging=true;sopaAnchor=p;updateSel([p]);}
+function sopaMove(x,y){if(!sopaDragging)return;const p=getCellFromPoint(x,y);if(!p)return;const line=lineBetween(sopaAnchor,p);if(line)updateSel(line);}
+function sopaEnd(){if(!sopaDragging)return;sopaDragging=false;checkSel();}
+let sopaAnchor=null;
+function attachSopaEvents(){
+  const g=document.getElementById('sopa-grid');
+  g.addEventListener('mousedown',e=>{e.preventDefault();sopaStart(e.clientX,e.clientY);});
+  window.addEventListener('mousemove',e=>sopaMove(e.clientX,e.clientY));
+  window.addEventListener('mouseup',sopaEnd);
+  g.addEventListener('touchstart',e=>{const t=e.touches[0];sopaStart(t.clientX,t.clientY);},{passive:true});
+  g.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];sopaMove(t.clientX,t.clientY);},{passive:false});
+  g.addEventListener('touchend',sopaEnd);
+}
+function newSopa(){sopaBankIdx=(sopaBankIdx+1)%SOPA_BANCOS.length;buildSopa();renderSopa();}
+buildSopa();renderSopa();attachSopaEvents();
+
+// ══════════════════════════════════════════════
+// CRUCIGRAMA (offline) — layouts predefinidos
+// ══════════════════════════════════════════════
+// Cada layout: lista de palabras con fila, col, dir ('A' across / 'D' down), pista y número.
+const CRUCIS=[{"cols": 9, "rows": 10, "words": [{"n": 5, "r": 4, "c": 0, "dir": "A", "w": "VOLCAN", "clue": "Montaña que puede largar fuego; el Arenal es uno"}, {"n": 1, "r": 0, "c": 5, "dir": "D", "w": "IGUANA", "clue": "Lagarto verde grande que toma sol"}, {"n": 6, "r": 4, "c": 3, "dir": "D", "w": "CARIBE", "clue": "El mar del lado este de Costa Rica"}, {"n": 3, "r": 2, "c": 4, "dir": "A", "w": "TUCAN", "clue": "Pájaro de pico enorme y colorido"}, {"n": 9, "r": 9, "c": 2, "dir": "A", "w": "SELVA", "clue": "Bosque tropical lleno de animales"}, {"n": 2, "r": 0, "c": 7, "dir": "D", "w": "PLAYA", "clue": "Arena y mar para bañarse"}, {"n": 4, "r": 3, "c": 1, "dir": "D", "w": "MONO", "clue": "Animal que salta entre los árboles"}, {"n": 7, "r": 6, "c": 6, "dir": "D", "w": "RANA", "clue": "Anfibio de la selva que a veces es venenoso"}, {"n": 8, "r": 7, "c": 5, "dir": "A", "w": "CAFE", "clue": "Bebida famosa que se cultiva en las montañas"}]}, {"cols": 11, "rows": 11, "words": [{"n": 6, "r": 5, "c": 3, "dir": "A", "w": "PEREZOSO", "clue": "Duerme 20 horas y se mueve lentííísimo"}, {"n": 1, "r": 0, "c": 6, "dir": "D", "w": "CANGREJO", "clue": "Tiene 10 patas y dos pinzas"}, {"n": 3, "r": 1, "c": 3, "dir": "D", "w": "MARIPOSA", "clue": "Insecto de alas coloridas; la morfo es azul"}, {"n": 4, "r": 3, "c": 1, "dir": "A", "w": "TORTUGA", "clue": "Lleva 110 millones de años y carga su casa"}, {"n": 5, "r": 4, "c": 8, "dir": "D", "w": "COLIBRI", "clue": "Pajarito que vuela hacia atrás"}, {"n": 2, "r": 1, "c": 0, "dir": "A", "w": "PALMERA", "clue": "Árbol alto de la playa con cocos"}, {"n": 7, "r": 10, "c": 4, "dir": "A", "w": "DELFIN", "clue": "Nada en grupo cerca de Manzanillo"}, {"n": 1, "r": 0, "c": 6, "dir": "A", "w": "CORAL", "clue": "Forma arrecifes; lo ves haciendo snorkel"}]}, {"cols": 11, "rows": 11, "words": [{"n": 5, "r": 4, "c": 0, "dir": "A", "w": "PURAVIDA", "clue": "La frase tica para todo: hola, gracias, todo bien"}, {"n": 1, "r": 0, "c": 7, "dir": "D", "w": "TERMALES", "clue": "Aguas calentitas calentadas por el volcán"}, {"n": 4, "r": 3, "c": 3, "dir": "D", "w": "CATARATA", "clue": "Caída de agua alta; la de La Fortuna mide 70m"}, {"n": 3, "r": 3, "c": 1, "dir": "D", "w": "QUETZAL", "clue": "Ave rarísima de cola larga que adoraban los mayas"}, {"n": 2, "r": 1, "c": 3, "dir": "A", "w": "BALLENA", "clue": "Gigante del mar que visita Uvita en julio"}, {"n": 7, "r": 8, "c": 0, "dir": "A", "w": "CASADO", "clue": "Plato típico: arroz, frijoles y proteína"}, {"n": 8, "r": 10, "c": 3, "dir": "A", "w": "ARENAL", "clue": "El volcán más famoso, cerca de La Fortuna"}, {"n": 6, "r": 6, "c": 6, "dir": "A", "w": "FERRY", "clue": "Barco que cruza el golfo con el auto adentro"}]}];
+let cruciIdx=0,cruciCells={}; // key "r-c" -> {input, letter, words:[]}
+function buildCruci(){
+  const cfg=CRUCIS[cruciIdx];cruciCells={};
+  // marcar celdas ocupadas y su letra correcta
+  const occ={}; // "r-c" -> {letter, num? }
+  const numAt={};
+  cfg.words.forEach(wd=>{
+    let r=wd.r,c=wd.c;
+    for(let i=0;i<wd.w.length;i++){
+      const key=r+'-'+c;
+      occ[key]={letter:wd.w[i]};
+      if(i===0)numAt[key]=wd.n;
+      if(wd.dir==='A')c++;else r++;
+    }
+  });
+  const g=document.getElementById('cruci-grid');
+  g.style.gridTemplateColumns=`repeat(${cfg.cols},34px)`;g.innerHTML='';
+  for(let r=0;r<cfg.rows;r++)for(let c=0;c<cfg.cols;c++){
+    const key=r+'-'+c,cell=document.createElement('div');
+    if(occ[key]){
+      cell.className='cruci-cell open';
+      if(numAt[key]!==undefined){const num=document.createElement('span');num.className='cruci-num';num.textContent=numAt[key];cell.appendChild(num);}
+      const inp=document.createElement('input');inp.maxLength=1;inp.dataset.key=key;inp.setAttribute('inputmode','text');inp.autocomplete='off';
+      inp.addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase();autoCheckCruci();if(e.target.value)focusNext(r,c,cfg);});
+      inp.addEventListener('focus',()=>cell.classList.add('active'));
+      inp.addEventListener('blur',()=>cell.classList.remove('active'));
+      cell.appendChild(inp);
+      cruciCells[key]={input:inp,letter:occ[key].letter};
+    }else{cell.className='cruci-cell';}
+    g.appendChild(cell);
+  }
+  // pistas
+  const across=cfg.words.filter(w=>w.dir==='A').sort((a,b)=>a.n-b.n);
+  const down=cfg.words.filter(w=>w.dir==='D').sort((a,b)=>a.n-b.n);
+  const clues=document.getElementById('cruci-clues');
+  clues.innerHTML=`<div class="cruci-clue-group"><h4>➡️ Horizontales</h4>${across.map(w=>`<div class="cruci-clue"><b>${w.n}.</b><span>${w.clue}</span></div>`).join('')}</div><div class="cruci-clue-group"><h4>⬇️ Verticales</h4>${down.map(w=>`<div class="cruci-clue"><b>${w.n}.</b><span>${w.clue}</span></div>`).join('')}</div>`;
+  document.getElementById('cruci-win').classList.remove('show');
+}
+function focusNext(r,c,cfg){
+  // intenta avanzar a la derecha, si no, abajo
+  const right=(r)+'-'+(c+1), down=(r+1)+'-'+c;
+  if(cruciCells[right]){cruciCells[right].input.focus();}
+  else if(cruciCells[down]){cruciCells[down].input.focus();}
+}
+function autoCheckCruci(){
+  let all=true,any=false;
+  for(const key in cruciCells){
+    const {input,letter}=cruciCells[key],val=(input.value||'').toUpperCase();
+    if(val)any=true;
+    const cell=input.parentElement;
+    if(val===letter){cell.classList.add('correct');}else{cell.classList.remove('correct');if(val)all=false;else all=false;}
+  }
+  if(all&&any)document.getElementById('cruci-win').classList.add('show');
+  else document.getElementById('cruci-win').classList.remove('show');
+}
+function checkCruci(){
+  for(const key in cruciCells){
+    const {input,letter}=cruciCells[key],val=(input.value||'').toUpperCase(),cell=input.parentElement;
+    if(val===letter)cell.classList.add('correct');
+    else{cell.classList.remove('correct');if(val){input.style.color='#c0392b';setTimeout(()=>input.style.color='',900);}}
+  }
+  autoCheckCruci();
+}
+function nextCruci(){cruciIdx=(cruciIdx+1)%CRUCIS.length;buildCruci();}
+buildCruci();
 </script>
 </body>
 </html>
